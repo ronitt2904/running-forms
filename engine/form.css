@@ -85,7 +85,7 @@ textarea.input { resize: vertical; line-height: 1.55; }
 .summary dl { margin: 0; }
 .summary dl > div { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
 .summary dt { color: var(--muted); font-size: 15px; }
-.summary dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.summary dd { margin: 2px 0 0; text-align: right; white-space: pre-wrap; overflow-wrap: anywhere; }
 .summary dd.empty { color: var(--muted); }
 .print-only { display: none; }
 

@@ -1,0 +1,202 @@
+// Running Coach - studio. Private page for the owner. Deploy with "Execute as: Me" and "Who has access: Only myself".
+// Script Properties (never in this file): ATHLETES_SHEET_ID.
+// After changing this code: Deploy > Manage deployments > edit > New version. Never a new deployment.
+
+var SITE = 'https://ronitt2904.github.io/running-forms/';
+
+// Run once by hand to approve permissions and check the connection.
+function setup() {
+  var data = JSON.parse(getStudio());
+  console.log('הסטודיו מחובר. טפסים: ' + data.forms.length + ', ספורטאים: ' + data.athletes.length);
+}
+
+function doGet() {
+  if (!isOwner_()) return HtmlService.createHtmlOutput('<p dir="rtl">אין גישה לעמוד הזה.</p>');
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('הסטודיו')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// A second check, in case the page is ever deployed with the wrong access setting.
+function isOwner_() {
+  var visitor = Session.getActiveUser().getEmail();
+  return !!visitor && visitor === Session.getEffectiveUser().getEmail();
+}
+function requireOwner_() { if (!isOwner_()) throw new Error('No access'); }
+
+// ---------- Reading ----------
+function getStudio() {
+  requireOwner_();
+  var index = fetchIndex_();
+  var known = {};
+  var forms = index.map(function (f) {
+    known[f.id] = true;
+    return { id: f.id, title: f.title, status: f.status, version: f.version, url: SITE + 'f/' + f.id + '/', responses: [] };
+  });
+  var files = formFiles_();
+  Object.keys(files).forEach(function (id) {
+    if (!known[id]) forms.push({ id: id, title: '', status: 'archived', version: '', url: '', responses: [] });
+  });
+  forms.forEach(function (form) {
+    if (!files[form.id]) return;
+    var file = SpreadsheetApp.openById(files[form.id]);
+    var defs = definitions_(file);
+    if (!form.title) form.title = (latest_(defs) || {}).title || form.id;
+    form.responses = responses_(file).map(function (r) {
+      var def = defs[r.form_version];
+      return {
+        id: r.submission_id, time: r.submitted_at, athleteId: r.athlete_id, version: r.form_version,
+        name: (def && r[def.athlete.name]) || 'ללא שם'
+      };
+    }).sort(function (a, b) { return a.time < b.time ? 1 : a.time > b.time ? -1 : 0; });
+  });
+  return JSON.stringify({ forms: forms, athletes: athletes_() });
+}
+
+function getResponse(formId, submissionId) {
+  requireOwner_();
+  var file = openForm_(formId);
+  var found = responses_(file).filter(function (r) { return r.submission_id === submissionId; })[0];
+  if (!found) return JSON.stringify({ missing: true });
+  var defs = definitions_(file);
+  var full = JSON.parse(found.full_json);
+  return JSON.stringify({
+    id: submissionId, formId: formId, athleteId: found.athlete_id, time: found.submitted_at,
+    answers: full.answers, def: defs[found.form_version], coachView: (latest_(defs) || {}).coachView || []
+  });
+}
+
+function athletes_() {
+  var list = read_(athletesFile_(), 'Athletes').rows.filter(function (a) { return a.athlete_id; });
+  var phones = {};
+  list.forEach(function (a) { phones[a.athlete_id] = phones_(a.phone); });
+  return list.map(function (a) {
+    var skip = split_(a.not_same);
+    return {
+      id: a.athlete_id, name: a.name || 'ללא שם', phone: a.phone, email: a.email, created: a.created_at,
+      matches: list.filter(function (b) {
+        return b.athlete_id !== a.athlete_id && skip.indexOf(b.athlete_id) < 0 && split_(b.not_same).indexOf(a.athlete_id) < 0 &&
+          phones[a.athlete_id].some(function (p) { return phones[b.athlete_id].indexOf(p) >= 0; });
+      }).map(function (b) { return b.athlete_id; })
+    };
+  });
+}
+
+// Phone numbers in one comparable form. One answer may hold several numbers.
+function phones_(text) {
+  var out = [];
+  String(text || '').split(/[^\d+\-\s().]+/).forEach(function (part) {
+    var d = part.replace(/\D/g, '').replace(/^(00)?972/, '').replace(/^(?=[1-9])/, '0');
+    if (d.length > 10) out = out.concat(d.match(/0\d{9}/g) || []);
+    else if (d.length >= 9) out.push(d);
+  });
+  return out;
+}
+
+// ---------- Changes ----------
+function deleteResponse(formId, submissionId) {
+  requireOwner_();
+  clearRows_(openForm_(formId), 'Responses', 'submission_id', submissionId);
+  return getStudio();
+}
+
+function deleteAthlete(athleteId) {
+  requireOwner_();
+  if (!athleteId) throw new Error('Missing athlete');
+  var files = formFiles_();
+  Object.keys(files).forEach(function (id) { clearRows_(SpreadsheetApp.openById(files[id]), 'Responses', 'athlete_id', athleteId); });
+  clearRows_(athletesFile_(), 'Athletes', 'athlete_id', athleteId);
+  return getStudio();
+}
+
+// Two records of one person become one. The older ID stays, with the newer contact details.
+function joinAthletes(idA, idB) {
+  requireOwner_();
+  var table = read_(athletesFile_(), 'Athletes');
+  var pair = table.rows.filter(function (a) { return a.athlete_id === idA || a.athlete_id === idB; })
+    .sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+  if (idA === idB || pair.length !== 2) throw new Error('Athletes not found');
+  var keep = pair[0], drop = pair[1], files = formFiles_();
+  Object.keys(files).forEach(function (id) {
+    var t = read_(SpreadsheetApp.openById(files[id]), 'Responses');
+    t.rows.forEach(function (r) { if (r.athlete_id === drop.athlete_id) setCell_(t, r.row_, 'athlete_id', keep.athlete_id); });
+  });
+  ['name', 'phone', 'email'].forEach(function (k) { if (drop[k]) setCell_(table, keep.row_, k, drop[k]); });
+  SpreadsheetApp.flush();
+  clearRows_(athletesFile_(), 'Athletes', 'athlete_id', drop.athlete_id);
+  return getStudio();
+}
+
+function keepSeparate(idA, idB) {
+  requireOwner_();
+  var table = read_(athletesFile_(), 'Athletes');
+  if (table.ids.indexOf('not_same') < 0) {
+    var col = table.ids.length + 1;
+    table.sheet.getRange(1, col, 2, 1).setValues([['not_same'], ['לא אותו אדם']]);
+    table.ids.push('not_same');
+  }
+  table.rows.forEach(function (a) {
+    if (a.athlete_id === idA) setCell_(table, a.row_, 'not_same', split_(a.not_same).concat(idB).join(','));
+  });
+  SpreadsheetApp.flush();
+  return getStudio();
+}
+
+// ---------- Spreadsheets. Row 1 holds field IDs, row 2 holds Hebrew labels ----------
+function athletesFile_() {
+  var id = PropertiesService.getScriptProperties().getProperty('ATHLETES_SHEET_ID');
+  if (!id) throw new Error('חסר ערך ATHLETES_SHEET_ID במאפייני הסקריפט');
+  return SpreadsheetApp.openById(id);
+}
+function formFiles_() {
+  var out = {};
+  read_(athletesFile_(), 'Forms').rows.forEach(function (r) { if (r.form_id) out[r.form_id] = r.spreadsheet_id; });
+  return out;
+}
+function openForm_(formId) {
+  var files = formFiles_();
+  if (!files.hasOwnProperty(formId)) throw new Error('Unknown form');
+  return SpreadsheetApp.openById(files[formId]);
+}
+function responses_(file) { return read_(file, 'Responses').rows.filter(function (r) { return r.submission_id; }); }
+function definitions_(file) {
+  var out = {};
+  read_(file, 'Versions').rows.forEach(function (r) { if (r.version) out[r.version] = JSON.parse(r.definition); });
+  return out;
+}
+function latest_(defs) {
+  return defs[Object.keys(defs).sort(function (a, b) { return b - a; })[0]];
+}
+function read_(file, name) {
+  var sheet = file.getSheetByName(name);
+  if (!sheet || !sheet.getLastRow()) return { sheet: sheet, ids: [], rows: [] };
+  var values = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
+  var ids = values[0].map(String);
+  return {
+    sheet: sheet, ids: ids,
+    rows: values.slice(2).map(function (v, i) {
+      var row = { row_: i + 3 };
+      ids.forEach(function (id, c) { row[id] = String(v[c]); });
+      return row;
+    })
+  };
+}
+function setCell_(table, row, id, value) {
+  table.sheet.getRange(row, table.ids.indexOf(id) + 1).setValues([[value ? "'" + value : '']]);
+}
+// Rows are emptied, not removed: removing would move other rows while the receiver may be writing to them.
+function clearRows_(file, name, id, value) {
+  if (!value) throw new Error('Missing value');
+  var table = read_(file, name);
+  table.rows.forEach(function (r) {
+    if (r[id] === value) table.sheet.getRange(r.row_, 1, 1, table.ids.length).clearContent();
+  });
+  SpreadsheetApp.flush();
+}
+
+function split_(v) { return v ? String(v).split(',') : []; }
+function fetchIndex_() {
+  var res = UrlFetchApp.fetch(SITE + 'forms/index.json', { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return []; // Saved answers stay available even if the site is down.
+  return JSON.parse(res.getContentText('UTF-8'));
+}

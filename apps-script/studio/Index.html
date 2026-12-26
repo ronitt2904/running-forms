@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Heebo; font-weight: 100 900; font-display: swap; src: url(https://ronitt2904.github.io/running-forms/engine/fonts/heebo-hebrew-wght-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-200F, U+20AA, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 100 900; font-display: swap; src: url(https://ronitt2904.github.io/running-forms/engine/fonts/heebo-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2022, U+2026; }
+:root { --ink: #1e293b; --muted: #526077; --line: #dbe3ec; --navy: #0f172a; --blue: #0369a1; --red: #b91c1c; --page: #eef3f7; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 Heebo, Arial, sans-serif; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3, p, dt, dd { overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+h1:focus { outline: none; }
+.top { background: var(--navy); color: #fff; }
+.top .in { max-width: 960px; margin: auto; padding: 0 12px; display: flex; flex-wrap: wrap; align-items: center; }
+.tabs { display: flex; flex: 1; }
+.tabs button { min-height: 56px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: #cbd5e1; font-weight: 600; }
+.tabs button[aria-current] { color: #fff; border-color: #34d399; }
+.top .again { min-height: 44px; border: 0; background: none; color: #cbd5e1; padding: 0 8px; text-decoration: underline; }
+main { max-width: 960px; margin: auto; padding: 24px 12px 48px; }
+h1 { font-size: 26px; line-height: 1.3; font-weight: 800; }
+h2 { font-size: 19px; line-height: 1.35; }
+.sub { color: var(--muted); }
+.panel { background: #fff; border-radius: 14px; margin-top: 16px; padding: 16px; }
+.list { list-style: none; background: #fff; border-radius: 14px; margin-top: 16px; overflow: hidden; }
+.list li + li { border-top: 1px solid var(--line); }
+.row { display: flex; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; background: none; text-align: start; align-items: center; justify-content: space-between; gap: 12px; }
+.row:hover { background: #f5f9fc; }
+.row:focus-visible { outline-offset: -3px; }
+.row b { display: block; overflow-wrap: anywhere; }
+.row span { min-width: 0; }
+.row .when { flex: none; color: var(--muted); font-size: 15px; text-align: end; }
+.form { padding: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 18px; border: 1px solid #a9b7c7; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; }
+.btn:hover { background: #f1f5f9; }
+.btn.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.warn { color: var(--red); border-color: #e3a5a5; }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn:disabled { opacity: .6; cursor: default; }
+.back { border: 0; background: none; min-height: 44px; padding: 0; color: var(--blue); font-weight: 600; }
+.tools { display: grid; gap: 10px; margin-top: 16px; }
+.tools input, .tools select, .linkbox { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7c8aa0; border-radius: 10px; background: #fff; font-size: 16px; }
+.tools label { font-weight: 600; display: grid; gap: 4px; }
+.linkbox { direction: ltr; margin-top: 10px; }
+.switch { display: flex; margin-top: 16px; background: #dbe5ee; border-radius: 12px; padding: 4px; max-width: 420px; }
+.switch button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: none; font-weight: 600; }
+.switch button[aria-pressed=true] { background: #fff; color: var(--blue); }
+.group h2 { padding-bottom: 6px; border-bottom: 2px solid var(--navy); }
+.group.key { background: #fff7e6; }
+.group.key h2 { border-color: #b45309; }
+.qa > div { padding: 10px 0; border-top: 1px solid var(--line); }
+.qa > div:first-child { border-top: 0; }
+.qa dt { color: var(--muted); font-size: 15px; }
+.qa dd { white-space: pre-wrap; text-align: right; }
+.qa .empty { color: var(--muted); }
+.match { background: #e0f2fe; }
+.end { margin-top: 32px; }
+.wait { padding: 56px 16px; text-align: center; color: var(--muted); }
+dialog { border: 0; border-radius: 16px; padding: 24px; width: min(100% - 32px, 420px); color: inherit; }
+dialog::backdrop { background: rgb(15 23 42 / .55); }
+dialog p { margin-top: 8px; }
+.err { color: var(--red); font-weight: 600; }
+@media (min-width: 640px) {
+  main { padding: 32px 24px 64px; }
+  .top .in { padding: 0 24px; }
+  .tabs button { padding: 0 20px; }
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel, .form { padding: 20px 24px; }
+  .row { padding: 10px 24px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><nav class="tabs" id="tabs" aria-label="ראשי"></nav><button type="button" class="again" id="again">רענון</button></div></header>
+<main id="main"><p class="wait">טוען את הסטודיו...</p></main>
+<script>
+(function () {
+  'use strict';
+  var STATUS = { draft: 'טיוטה', published: 'פורסם', archived: 'בארכיון' };
+  var TABS = [['forms', 'טפסים'], ['responses', 'תשובות'], ['athletes', 'ספורטאים']];
+  var main = document.getElementById('main');
+  var data, state = { v: 'forms' }, search = { responses: '', athletes: '', form: '' }, ticket = 0;
+
+  // Everything is added as text, so nothing typed in a form can run here.
+  function el(tag, props) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      var v = props[k];
+      if (v === undefined || v === null || v === false) return;
+      if (k === 'text') node.textContent = v;
+      else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? '' : v);
+    });
+    Array.prototype.slice.call(arguments, 2).flat().forEach(function (c) { if (c) node.append(c); });
+    return node;
+  }
+  function call(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (ok, bad) {
+      var run = google.script.run.withSuccessHandler(function (t) { ok(JSON.parse(t)); }).withFailureHandler(bad);
+      run[name].apply(run, args);
+    });
+  }
+  function button(text, fn, cls) { return el('button', { type: 'button', class: 'btn ' + (cls || ''), text: text, onclick: fn }); }
+  function date(t, time) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/.exec(t || '');
+    return m ? '\u2066' + m[3] + '.' + m[2] + '.' + m[1] + (time && m[4] ? ', ' + m[4] : '') + '\u2069' : t || '';
+  }
+  function count(n, one, many, none) { return n === 0 ? none : n === 1 ? one : n + ' ' + many; }
+  function form(id) { return data.forms.find(function (f) { return f.id === id; }); }
+  function athlete(id) { return data.athletes.find(function (a) { return a.id === id; }); }
+  function allResponses() {
+    return data.forms.flatMap(function (f) { return f.responses.map(function (r) { return Object.assign({ form: f }, r); }); })
+      .sort(function (a, b) { return a.time < b.time ? 1 : -1; });
+  }
+  function title(text, sub) { return [el('h1', { tabindex: '-1', text: text }), sub ? el('p', { class: 'sub', text: sub }) : null]; }
+  function wait(text) { main.replaceChildren(el('p', { class: 'wait', role: 'status', text: text })); }
+  function failed(again) {
+    main.replaceChildren(el('div', { class: 'wait' }, el('p', { role: 'alert', text: 'לא הצלחנו לטעון את הנתונים. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.' }), button('ניסיון נוסף', again, 'main')));
+  }
+
+  // ---------- moving between screens ----------
+  function open(next) { state = next; try { google.script.history.push(next); } catch (e) { /* the back button is a bonus */ } render(); }
+  function render() {
+    var mine = ++ticket;
+    var active = state.v === 'response' ? 'responses' : state.v === 'athlete' ? 'athletes' : state.v;
+    document.getElementById('tabs').replaceChildren.apply(document.getElementById('tabs'), TABS.map(function (t) {
+      return el('button', { type: 'button', text: t[1], 'aria-current': t[0] === active ? 'page' : null, onclick: function () { search.form = ''; open({ v: t[0] }); } });
+    }));
+    window.scrollTo(0, 0);
+    if (state.v === 'response') return responseScreen(mine);
+    main.replaceChildren.apply(main, { forms: formsScreen, responses: responsesScreen, athletes: athletesScreen, athlete: athleteScreen }[state.v]().filter(Boolean));
+    focusTitle();
+  }
+  function focusTitle() { var h = main.querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
+  async function refresh() {
+    ticket++;
+    wait('טוען את הסטודיו...');
+    try { data = await call('getStudio'); render(); } catch (e) { failed(refresh); }
+  }
+
+  // ---------- forms ----------
+  function formsScreen() {
+    return title('הטפסים שלי').concat(el('ul', { class: 'list' }, data.forms.map(function (f) {
+      var li = el('li', { class: 'form' }, el('h2', { text: f.title }),
+        el('p', { class: 'sub', text: STATUS[f.status] + (f.version ? ' · גרסה ' + f.version : '') + ' · ' + count(f.responses.length, 'תשובה אחת', 'תשובות', 'אין עדיין תשובות') }));
+      li.append(el('div', { class: 'actions' },
+        f.status === 'published' ? button('העתקת הקישור', function (e) { copy(f.url, e.currentTarget, li); }, 'main') : null,
+        f.status === 'published' ? el('a', { class: 'btn', href: f.url, target: '_blank', rel: 'noopener', text: 'פתיחת הטופס' }) : null,
+        f.responses.length ? button('צפייה בתשובות', function () { search.form = f.id; search.responses = ''; open({ v: 'responses' }); }) : null));
+      return li;
+    })));
+  }
+  async function copy(text, btn, place) {
+    var ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      var t = el('textarea', { readonly: true, style: 'position:fixed;opacity:0' }); t.value = text;
+      document.body.append(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      t.remove();
+    }
+    if (ok) { btn.textContent = 'הקישור הועתק'; setTimeout(function () { btn.textContent = 'העתקת הקישור'; }, 2500); return; }
+    if (!place.querySelector('.linkbox')) place.append(el('input', { class: 'linkbox', readonly: true, value: text, 'aria-label': 'קישור לטופס' }));
+    place.querySelector('.linkbox').select();
+  }
+
+  // ---------- lists ----------
+  function match(name, q) { return name.toLowerCase().indexOf(q.trim().toLowerCase()) >= 0; }
+  function searchBox(key, draw) {
+    var input = el('input', { type: 'search', autocomplete: 'off', oninput: function (e) { search[key] = e.target.value; draw(); } });
+    input.value = search[key];
+    return el('label', { text: 'חיפוש לפי שם' }, input);
+  }
+  function responseRow(r, showName) {
+    return el('li', null, el('button', { type: 'button', class: 'row', onclick: function () { open({ v: 'response', form: r.form.id, id: r.id }); } },
+      el('span', null, el('b', { text: showName ? r.name : r.form.title }), showName ? el('span', { class: 'sub', text: r.form.title }) : null),
+      el('span', { class: 'when', text: date(r.time, true) })));
+  }
+  function fill(holder, rows, empty) { holder.replaceChildren(rows.length ? el('ul', { class: 'list' }, rows) : el('p', { class: 'wait', text: empty })); }
+  function responsesScreen() {
+    var holder = el('div', { 'aria-live': 'polite' }), all = allResponses();
+    function draw() {
+      fill(holder, all.filter(function (r) { return (!search.form || r.form.id === search.form) && match(r.name, search.responses); }).map(function (r) { return responseRow(r, true); }),
+        all.length ? 'לא נמצאו תשובות מתאימות.' : 'עדיין לא התקבלו תשובות.');
+    }
+    var pick = null;
+    if (data.forms.length > 1) {
+      pick = el('select', { onchange: function (e) { search.form = e.target.value; draw(); } }, el('option', { value: '', text: 'כל הטפסים' }), data.forms.map(function (f) { return el('option', { value: f.id, text: f.title }); }));
+      pick.value = search.form;
+      pick = el('label', { text: 'טופס' }, pick);
+    }
+    draw();
+    return title('תשובות', 'החדשות ביותר למעלה').concat(el('div', { class: 'tools' }, searchBox('responses', draw), pick), holder);
+  }
+  function athletesScreen() {
+    var holder = el('div', { 'aria-live': 'polite' });
+    var list = data.athletes.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
+    function draw() {
+      fill(holder, list.filter(function (a) { return match(a.name, search.athletes); }).map(function (a) {
+        return el('li', null, el('button', { type: 'button', class: 'row', onclick: function () { open({ v: 'athlete', id: a.id }); } },
+          el('span', null, el('b', { text: a.name }), a.matches.length ? el('span', { class: 'sub', text: 'ייתכן שמופיע/ה פעמיים' }) : null),
+          el('span', { class: 'when', text: count(responsesOf(a.id).length, 'טופס אחד', 'טפסים', 'אין טפסים') })));
+      }), list.length ? 'לא נמצאו ספורטאים מתאימים.' : 'עדיין אין ספורטאים.');
+    }
+    draw();
+    return title('ספורטאים').concat(el('div', { class: 'tools' }, searchBox('athletes', draw)), holder);
+  }
+  function responsesOf(id) { return allResponses().filter(function (r) { return r.athleteId === id; }); }
+
+  // ---------- athlete ----------
+  function athleteScreen() {
+    var a = athlete(state.id);
+    if (!a) return title('הספורטאי לא נמצא');
+    var list = responsesOf(a.id);
+    var details = el('dl', { class: 'panel qa' },
+      el('div', null, el('dt', { text: 'טלפון' }), el('dd', { text: a.phone || 'לא צוין' })),
+      el('div', null, el('dt', { text: 'אימייל' }), el('dd', { text: a.email || 'לא צוין' })),
+      el('div', null, el('dt', { text: 'נוסף/ה בתאריך' }), el('dd', { text: date(a.created) })));
+    return [el('button', { type: 'button', class: 'back', text: 'כל הספורטאים', onclick: function () { open({ v: 'athletes' }); } })].concat(title(a.name), a.matches.map(function (id) {
+      var b = athlete(id);
+      return el('section', { class: 'panel match' }, el('h2', { text: 'אולי זה אותו אדם?' }),
+        el('p', { text: 'גם אצל ' + b.name + ' (נוסף/ה ב-' + date(b.created) + ') מופיע אותו מספר טלפון.' }),
+        el('div', { class: 'actions' },
+          button('כן, לאחד', function () { ask('לאחד את ' + a.name + ' ואת ' + b.name + '?', 'כל הטפסים של שניהם יופיעו תחת ספורטאי אחד, עם פרטי הקשר החדשים יותר. אי אפשר לבטל את האיחוד.', 'איחוד', 'main', ['joinAthletes', a.id, b.id], function () {
+            return athlete(a.id) ? { v: 'athlete', id: a.id } : { v: 'athlete', id: b.id };
+          }); }, 'main'),
+          button('לא, אלה שני אנשים', function () { ask('להשאיר כשני אנשים?', 'ההצעה לאחד ביניהם לא תופיע שוב.', 'להשאיר בנפרד', 'main', ['keepSeparate', a.id, b.id], function () { return { v: 'athlete', id: a.id }; }); })));
+    }), details, el('h2', { text: 'טפסים', style: 'margin-top:28px' }), list.length ? el('ul', { class: 'list' }, list.map(function (r) { return responseRow(r, false); })) : el('p', { class: 'sub', text: 'אין טפסים שמורים.' }),
+      el('div', { class: 'end' }, button('מחיקת הספורטאי', function () {
+        ask('למחוק את ' + a.name + '?', 'יימחקו פרטי הקשר וגם ' + count(list.length, 'הטופס היחיד', 'הטפסים', 'כל מידע נוסף') + ' של הספורטאי. אי אפשר לשחזר מכאן.', 'מחיקה', 'danger', ['deleteAthlete', a.id], function () { return { v: 'athletes' }; });
+      }, 'warn')));
+  }
+
+  // ---------- one response ----------
+  async function responseScreen(mine) {
+    wait('טוען את התשובות...');
+    var r;
+    try { r = await call('getResponse', state.form, state.id); } catch (e) { if (mine === ticket) failed(render); return; }
+    if (mine !== ticket) return;
+    if (r.missing) { main.replaceChildren.apply(main, title('התשובה לא נמצאה').filter(Boolean)); return; }
+    var a = athlete(r.athleteId), name = r.answers[r.def.athlete.name] || 'ללא שם', body = el('div');
+    var modes = [['coach', 'תצוגת מאמן'], ['filled', 'כפי שמולא']];
+    var sw = el('div', { class: 'switch', role: 'group', 'aria-label': 'תצוגה' }, modes.map(function (m) {
+      return el('button', { type: 'button', text: m[1], onclick: function () { show(m[0]); } });
+    }));
+    function show(mode) {
+      Array.from(sw.children).forEach(function (b, i) { b.setAttribute('aria-pressed', String(modes[i][0] === mode)); });
+      body.replaceChildren.apply(body, mode === 'coach' ? coach(r) : r.def.steps.map(function (s) { return group(s.title, s.fields.filter(function (f) { return visible(f, r.answers); }), r.answers); }));
+    }
+    main.replaceChildren.apply(main, [
+      el('button', { type: 'button', class: 'back', text: 'כל התשובות', onclick: function () { open({ v: 'responses' }); } })
+    ].concat(title(name, r.def.title + ' · ' + date(r.time, true) + ' · גרסה ' + r.def.version), a ? el('div', { class: 'actions' }, button('לעמוד הספורטאי', function () { open({ v: 'athlete', id: a.id }); })) : null, sw, body,
+      el('div', { class: 'end' }, button('מחיקת התשובה', function () {
+        ask('למחוק את התשובה של ' + name + '?', 'רק הטופס הזה יימחק. הספורטאי יישאר ברשימה. אי אפשר לשחזר מכאן.', 'מחיקה', 'danger', ['deleteResponse', r.formId, r.id], function () { return { v: 'responses' }; });
+      }, 'warn'))).filter(Boolean));
+    show('coach');
+    focusTitle();
+  }
+  function visible(f, answers) {
+    if (!f.showIf) return true;
+    var v = answers[f.showIf.field];
+    return f.showIf.equals.some(function (x) { return Array.isArray(v) ? v.indexOf(x) >= 0 : v === x; });
+  }
+  function value(f, answers) {
+    var v = answers[f.id];
+    if (!v || !v.length) return '';
+    if (Array.isArray(v)) return v.join(', ');
+    if (f.type === 'date') return date(v);
+    return answers[f.id + '_detail'] ? v + ' (' + answers[f.id + '_detail'] + ')' : v;
+  }
+  function group(name, fields, answers, cls) {
+    return el('section', { class: 'panel group ' + (cls || '') }, el('h2', { text: name }), el('dl', { class: 'qa' }, fields.map(function (f) {
+      var v = value(f, answers);
+      return el('div', null, el('dt', { text: f.label }), el('dd', { class: v ? '' : 'empty', dir: 'auto', text: v || 'לא צוין' }));
+    })));
+  }
+  function coach(r) {
+    var by = {}, used = {}, out = [], blank = 0;
+    r.def.steps.forEach(function (s) { s.fields.forEach(function (f) { by[f.id] = f; }); });
+    r.coachView.forEach(function (g) {
+      var fields = g.fields.filter(function (id) { return by[id]; }).map(function (id) { used[id] = true; return by[id]; });
+      if (fields.length) out.push(group(g.title, fields, r.answers, 'key'));
+    });
+    r.def.steps.forEach(function (s) {
+      var rest = s.fields.filter(function (f) { return !used[f.id] && visible(f, r.answers); });
+      var full = rest.filter(function (f) { return value(f, r.answers); });
+      blank += rest.length - full.length;
+      if (full.length) out.push(group(s.title, full, r.answers));
+    });
+    if (blank) out.push(el('p', { class: 'sub', style: 'margin-top:16px', text: count(blank, 'שאלה נוספת אחת נשארה', 'שאלות נוספות נשארו', '') + ' ללא תשובה. אפשר לראות הכול ב"כפי שמולא".' }));
+    return out;
+  }
+
+  // ---------- confirmation ----------
+  function ask(heading, text, action, cls, request, after) {
+    var err = el('p', { class: 'err', role: 'alert', hidden: true, text: 'הפעולה לא הושלמה. אפשר לנסות שוב.' }), busy = false;
+    var yes = button(action, async function () {
+      busy = yes.disabled = no.disabled = true; err.hidden = true; yes.textContent = 'רק רגע...';
+      try { data = await call.apply(null, request); } catch (e) {
+        busy = yes.disabled = no.disabled = false; err.hidden = false; yes.textContent = action; return;
+      }
+      busy = false; d.close(); open(after());
+    }, cls);
+    var no = button('ביטול', function () { d.close(); });
+    var d = el('dialog', { 'aria-labelledby': 'ask' }, el('h2', { id: 'ask', text: heading }), el('p', { text: text }), err, el('div', { class: 'actions' }, yes, no));
+    d.addEventListener('cancel', function (e) { if (busy) e.preventDefault(); });
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.append(d); d.showModal(); no.focus();
+  }
+
+  document.getElementById('again').addEventListener('click', refresh);
+  try { google.script.history.setChangeHandler(function (e) { if (!data) return; state = e.state && e.state.v ? e.state : { v: 'forms' }; render(); }); } catch (e) { /* optional */ }
+  refresh();
+})();
+</script>
+</body>
+</html>
