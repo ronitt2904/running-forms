@@ -58,7 +58,7 @@ d = J(s3.ctx.joinAthletes(three.map((a) => a.id))); assert.equal(d.athletes.leng
 // who may enter: only people in the list, and only when the page runs as the visitor
 {
   const { s } = require('./scenario.cjs')(), c = s.ctx, open = () => { try { c.getStudio(); return true; } catch (e) { assert(/No access/.test(e.message), e.message); return false; } };
-  const page = { setTitle() { return this; }, addMetaTag() { return this; } };
+  const page = { setTitle() { return this; }, setFaviconUrl(u) { assert(require('fs').existsSync(u.split('/running-forms/')[1])); return this; }, addMetaTag() { return this; } };
   c.HtmlService = { createHtmlOutput: () => 'denied', createHtmlOutputFromFile: () => page };
   c.visitor = 'helper@example.com'; assert.equal(open(), true); assert.equal(c.doGet(), page);
   assert.equal(J(c.archiveForm('intake')).forms.find((f) => f.id === 'intake').status, 'archived');

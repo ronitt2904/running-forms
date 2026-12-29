@@ -38,7 +38,7 @@ Answer the question itself in two or three simple sentences, then give the link.
 
 ## The brand
 The coach is Ronit Tal (רונית טל, "מאמנת הריצה שלך"). Unless the owner says otherwise for a specific form, every form carries her logo and look:
-- Every form definition has `"theme": "ronit-tal"`: the logo at the top, navy and teal, forward-leaning headings and the road curve. `"theme": "none"` only when the owner asks for a form without it. The logo file and styles are in `engine/themes/`. Never redraw, recolor, crop or stretch the logo.
+- Every form definition has `"theme": "ronit-tal"`: the logo at the top, navy and teal, forward-leaning headings and the road curve. `"theme": "none"` only when the owner asks for a form without it. The logo file and styles are in `engine/themes/`. Never redraw, recolor, crop or stretch the logo. The one exception is the small browser tab icon (`ronit-tal-icon.png`), which shows only the runner (owner's decision, 29 December 2026).
 - The words should feel like the logo too: warm, personal, moving forward, about the athlete's own way and pace (הדרך שלך, הקצב שלך, ההצלחה שלך). Short and natural, not slogans in every line. Questions stay plain, and questions about health, injury or difficulty stay calm.
 - Forms speak about Ronit as a woman (המאמנת).
 - A form that needs something the look does not have gets it in the same colors and style, in the theme file, so all forms stay alike.

@@ -24,7 +24,7 @@ function check(d, id, needsTheme = true) {
   for (const k of ['title', 'description']) if (!d[k]?.trim()) bad(`missing ${k}`);
   if (!d.steps?.length || !d.athlete || !Array.isArray(d.coachView)) { bad('needs steps, athlete and coachView'); return { errors, notes }; }
   if (needsTheme && !d.theme) bad('missing theme. Use "ronit-tal", or "none" only if the owner asked for a form without the logo');
-  if (themeOf(d) && (!/^[a-z][a-z0-9-]*$/.test(d.theme) || !['css', 'webp'].every((x) => fs.existsSync(`engine/themes/${d.theme}.${x}`)))) bad(`unknown theme ${d.theme}`);
+  if (themeOf(d) && (!/^[a-z][a-z0-9-]*$/.test(d.theme) || !['.css', '.webp', '-icon.png'].every((x) => fs.existsSync(`engine/themes/${d.theme}${x}`)))) bad(`unknown theme ${d.theme}`);
   for (const s of d.steps) {
     if (!s.id || !s.title || !s.shortTitle || !s.fields?.length) bad(`page "${s.title}" needs id, title, shortTitle and fields`);
     for (const f of s.fields || []) {
@@ -83,7 +83,7 @@ function page(d) {
 <meta property="og:locale" content="he_IL">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${s}">
-<link rel="icon" href="data:,">
+<link rel="icon" href="${themeOf(d) ? `../../engine/themes/${d.theme}-icon.png` : 'data:,'}">
 <link rel="stylesheet" href="../../engine/form.css">${themeOf(d) ? `\n<link rel="stylesheet" href="../../engine/themes/${d.theme}.css">` : ''}
 </head>
 <body data-form="${d.id}">

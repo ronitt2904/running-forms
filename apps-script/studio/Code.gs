@@ -16,6 +16,7 @@ function doGet() {
   if (!isAllowed_()) return HtmlService.createHtmlOutput('<p dir="rtl">אין גישה לעמוד הזה. צריך להיכנס עם חשבון גוגל מורשה.</p>');
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('הסטודיו')
+    .setFaviconUrl(SITE + 'engine/themes/ronit-tal-icon.png')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
