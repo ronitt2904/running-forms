@@ -173,7 +173,7 @@
   // ---------- screens ----------
   function header(progress) {
     var total = def.steps.length, now = state.step;
-    var logo = def.theme && def.theme !== 'none' ? el('img', { class: 'logo', src: window.FORMS_LOGO || '../../engine/themes/' + def.theme + '.webp', alt: 'רונית טל, מאמנת הריצה שלך', width: 960, height: 556 }) : null;
+    var logo = def.theme && def.theme !== 'none' ? el('img', { class: 'logo', src: window.FORMS_LOGO || '../../engine/themes/' + def.theme + '.webp', alt: 'רונית טל, מאמנת הריצה שלך', width: 960, height: 556, style: 'max-width:100%;height:auto' }) : null;
     var head = el('header', { class: 'head' }, el('div', { class: 'head-top' }, logo, el('h1', { text: def.title }),
       now === 0 && view === 'step' ? el('p', { class: 'intro', text: def.description }) : null));
     if (!progress) return head;
@@ -348,6 +348,14 @@
   function message(text, retry) {
     root.replaceChildren(el('div', { class: 'loading' }, el('p', { text: text }), retry ? el('div', { class: 'actions', style: 'justify-content:center' }, el('button', { type: 'button', class: 'btn main', text: 'ניסיון נוסף', onclick: start })) : null));
   }
+  // A browser may still remember a page from before the form had its look, so the page alone is not enough.
+  function loadTheme() {
+    if (preview || !def.theme || def.theme === 'none' || document.querySelector('link[href$="/themes/' + def.theme + '.css"]')) return;
+    return new Promise(function (done) {
+      document.head.append(el('link', { rel: 'stylesheet', href: '../../engine/themes/' + def.theme + '.css', onload: done, onerror: done }));
+      setTimeout(done, 4000);
+    });
+  }
   async function start() {
     if (preview) def = Object.assign({}, preview, { status: 'published' });
     else try {
@@ -356,6 +364,7 @@
       def = await res.json();
     } catch (e) { return message('לא הצלחנו לטעון את הטופס. כדאי לבדוק את החיבור לאינטרנט.', true); }
     if (def.status !== 'published') return message('הטופס הזה לא פעיל כרגע.');
+    await loadTheme();
     var draft = load();
     state = draft || fresh();
     state.step = Math.max(0, Math.min(state.step || 0, def.steps.length - 1));
