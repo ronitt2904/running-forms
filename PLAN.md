@@ -28,7 +28,7 @@ Use only free, basic tools: GitHub, Google Drive, Sheets and Apps Script, and Cl
 |---|---|
 | Form hosting | GitHub Pages, from a public repo |
 | Answer storage | Google Sheets in one Drive folder, one spreadsheet per form type |
-| Studio | Apps Script web app in the owner's Google account, access "Only myself" |
+| Studio | Apps Script web app in the owner's Google account. Opens only for the Google accounts on a private list (owner's decision, 29 December 2026) |
 | Form builder | Claude, using skills stored in the repo. No visual editor |
 | First form | One form with 7 pages, based on the original HTML. It is for learning; more forms of any size will be added as needed |
 | Repo name | `running-forms` (suggested, confirm in Phase 0) |
@@ -45,8 +45,8 @@ Use only free, basic tools: GitHub, Google Drive, Sheets and Apps Script, and Cl
 | Form definitions, form engine, skills | GitHub repo | Public. **Never any answers, spreadsheet IDs or personal details** |
 | Published forms | GitHub Pages | Anyone with the link |
 | Receiver (saves submissions) | Apps Script project 1 | Runs as owner, anyone can submit. Never returns stored data |
-| Answers and athlete list | Google Sheets | Owner only |
-| Studio | Apps Script project 2 | Runs as owner, only the owner can open |
+| Answers and athlete list | Google Sheets | Owner, and people she allows into the studio |
+| Studio | Apps Script project 2 | Runs as the person who opens it. Needs both the private list and access to the spreadsheets |
 
 The receiver and studio must be **two separate Apps Script projects**, so the public address can never serve studio pages.
 
@@ -217,4 +217,4 @@ Form ID: `intake`. It has 40 questions on 7 pages. IDs come from the HTML file. 
 
 ## 14. Still open
 
-- Confirm the repo name `running-forms`. It appears in every link, together with the GitHub username
+- Confirm the repo name `running-forms`. It appears in every link, together with the GitHub username

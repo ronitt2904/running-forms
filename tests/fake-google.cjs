@@ -1,7 +1,7 @@
 // Stand-in for the Google services, for testing the receiver on a computer.
 const fs = require('fs'), vm = require('vm');
 module.exports = function (project = 'receiver', files = {}) {
-  const props = { ATHLETES_SHEET_ID: 'athletes' }, mails = [], cache = {};
+  const props = { ATHLETES_SHEET_ID: 'athletes', STUDIO_USERS: 'owner@example.com, Helper@example.com' }, mails = [], cache = {};
   const parse = (v) => typeof v !== 'string' ? v : v[0] === "'" ? v.slice(1) : v[0] === '=' ? 'FORMULA' : v !== '' && isFinite(v) ? Number(v) : v;
   function sheet(name) {
     const g = [];
@@ -24,7 +24,7 @@ module.exports = function (project = 'receiver', files = {}) {
   const ctx = {
     console: { error() {}, log() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: (k) => { delete props[k]; } }) },
-    Session: { getActiveUser: () => ({ getEmail: () => ctx.visitor ?? 'owner@example.com' }), getEffectiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
+    Session: { getActiveUser: () => ({ getEmail: () => ctx.visitor ?? 'owner@example.com' }), getEffectiveUser: () => ({ getEmail: () => ctx.runsAs ?? ctx.visitor ?? 'owner@example.com' }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
     SpreadsheetApp: { openById: file, create: (t) => file('created:' + t), flush() {} },

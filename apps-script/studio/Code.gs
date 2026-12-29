@@ -1,5 +1,7 @@
-// Running Coach - studio. Private page for the owner. Deploy with "Execute as: Me" and "Who has access: Only myself".
-// Script Properties (never in this file): ATHLETES_SHEET_ID.
+// Running Coach - studio. Private page for the owner and the people she allows.
+// Deploy with "Execute as: User accessing the web app" and "Who has access: Anyone with a Google account".
+// Two things must both be true to see anything: the visitor is in STUDIO_USERS, and the visitor's own Google account can open the spreadsheets.
+// Script Properties (never in this file): ATHLETES_SHEET_ID, and STUDIO_USERS with the allowed emails, separated by commas.
 // After changing this code: Deploy > Manage deployments > edit > New version. Never a new deployment.
 
 var SITE = 'https://ronitt2904.github.io/running-forms/';
@@ -11,22 +13,23 @@ function setup() {
 }
 
 function doGet() {
-  if (!isOwner_()) return HtmlService.createHtmlOutput('<p dir="rtl">אין גישה לעמוד הזה.</p>');
+  if (!isAllowed_()) return HtmlService.createHtmlOutput('<p dir="rtl">אין גישה לעמוד הזה. צריך להיכנס עם חשבון גוגל מורשה.</p>');
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('הסטודיו')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-// A second check, in case the page is ever deployed with the wrong access setting.
-function isOwner_() {
+// An empty or missing list lets nobody in. The page must also run as the visitor, so Drive permissions apply to that person.
+function isAllowed_() {
   var visitor = Session.getActiveUser().getEmail();
-  return !!visitor && visitor === Session.getEffectiveUser().getEmail();
+  var allowed = String(PropertiesService.getScriptProperties().getProperty('STUDIO_USERS') || '').toLowerCase().split(/[\s,;]+/);
+  return !!visitor && visitor === Session.getEffectiveUser().getEmail() && allowed.indexOf(visitor.toLowerCase()) >= 0;
 }
-function requireOwner_() { if (!isOwner_()) throw new Error('No access'); }
+function requireAccess_() { if (!isAllowed_()) throw new Error('No access'); }
 
 // ---------- Reading ----------
 function getStudio() {
-  requireOwner_();
+  requireAccess_();
   var index = fetchIndex_();
   var known = {};
   var forms = index.map(function (f) {
@@ -62,7 +65,7 @@ function getStudio() {
 }
 
 function getResponse(formId, submissionId) {
-  requireOwner_();
+  requireAccess_();
   var file = openForm_(formId);
   var found = responses_(file).filter(function (r) { return r.submission_id === submissionId; })[0];
   if (!found) return JSON.stringify({ missing: true });
@@ -103,7 +106,7 @@ function phones_(text) {
 
 // ---------- Changes ----------
 function deleteResponse(formId, submissionId) {
-  requireOwner_();
+  requireAccess_();
   clearRows_(openForm_(formId), 'Responses', 'submission_id', submissionId);
   return getStudio();
 }
@@ -114,7 +117,7 @@ function restoreForm(formId) { return markForm_(formId, ''); }
 // Deletes a form nobody answered. If an answer arrived in the meantime, the form is archived instead.
 function deleteForm(formId) { return markForm_(formId, 'deleted'); }
 function markForm_(formId, mark) {
-  requireOwner_();
+  requireAccess_();
   var files = formFiles_();
   if (!files.hasOwnProperty(formId) && !fetchIndex_().some(function (f) { return f.id === formId; })) throw new Error('Unknown form');
   if (mark === 'deleted' && files.hasOwnProperty(formId) && responses_(SpreadsheetApp.openById(files[formId])).length) mark = 'archived';
@@ -129,7 +132,7 @@ function markForm_(formId, mark) {
 }
 
 function deleteAthlete(athleteId) {
-  requireOwner_();
+  requireAccess_();
   if (!athleteId) throw new Error('Missing athlete');
   var files = formFiles_();
   Object.keys(files).forEach(function (id) { clearRows_(SpreadsheetApp.openById(files[id]), 'Responses', 'athlete_id', athleteId); });
@@ -139,7 +142,7 @@ function deleteAthlete(athleteId) {
 
 // Several records of one person become one. The oldest ID stays, with the newest contact details.
 function joinAthletes(ids) {
-  requireOwner_();
+  requireAccess_();
   var table = read_(athletesFile_(), 'Athletes');
   var group = pick_(table, ids).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
   var keep = group[0], drop = group.slice(1), files = formFiles_();
@@ -158,7 +161,7 @@ function joinAthletes(ids) {
 }
 
 function keepSeparate(ids) {
-  requireOwner_();
+  requireAccess_();
   var table = read_(athletesFile_(), 'Athletes');
   var group = pick_(table, ids);
   addColumn_(table, 'not_same', 'לא אותו אדם');
