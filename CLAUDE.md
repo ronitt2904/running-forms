@@ -23,6 +23,12 @@ Ronit Tal is a running coach. She coaches people one by one, and the forms are h
 - New form: create-form. Change to an existing form: update-form. Go live, or stop a form: publish-form.
 - Any change in `apps-script/`, or a question about updating Google: update-google. Always, also for a one-line change.
 
+## Questions about the system itself
+Two Claude documents in Hebrew, private to the owner's account:
+- How it all works, in plain words with a drawing: [איך כל זה עובד, בפשטות](https://claude.ai/artifact/6Xf3BAh4qiMot9grF7isCe). For "תסביר לי איך כל זה עובד", "איפה זה נשמר", "מה זה GitHub", "מי רואה את התשובות" and the like.
+- How to use it day by day: [מדריך: השאלונים והסטודיו](https://claude.ai/artifact/YBARsrFBdePw7pRAS2g7EY). For "איך שולחים שאלון", "איך מאחדים", "איך מוחקים" and the like.
+Answer the question itself in two or three simple sentences, then give the link. Use the same comparison as the document: a small clinic with a desk (the site), a clerk (Receiver), a locked cabinet (Google Drive) and a private room (the studio). Do not write a new explanation document. When the system changes so that a document is no longer right, offer to update it.
+
 ## Every chat
 - The owner may have other chats open on this project. Run `git pull --ff-only` before each change, not only at the start. If the push is refused, pull, look at what changed, and check that both changes still work. Never force a push.
 - Do not rely on memory of an earlier chat or on what the owner thinks is live. Look: GitHub for the code, the site for published forms, update-google for the Google projects.
@@ -83,4 +89,3 @@ Remove a line when it is done. Remind the owner only when asked what is left, or
 - Delete all test answers and athletes. Say that Google keeps old versions in the version history of the spreadsheets.
 - Two-step verification on the Google and GitHub accounts.
 - Owner's decision on a privacy notice and consent (PLAN.md, "Later").
-- The Hebrew user guide is a Claude document called "מדריך: השאלונים והסטודיו". When the studio changes, offer to update it.
