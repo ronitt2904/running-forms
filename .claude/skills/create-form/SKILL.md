@@ -8,9 +8,10 @@ Follow CLAUDE.md. Speak simple Hebrew and never show IDs, file names or code.
 
 1. Run `git pull --ff-only`. Look at `forms/index.json` and `forms/drafts/` so you don't duplicate a form.
 2. Learn what is needed. Ask only what the owner has not said, at most three questions together:
-   - who fills it in, and when
+   - which moment in the coaching it is for, only if the request does not show it. "Who this is for" in CLAUDE.md already answers who fills it in: never ask that
    - what the owner wants to know from it (offer a suggested list of questions to react to)
    - what should stand out at the top in the coach view
+   Look at what the existing forms already ask, so an athlete is not asked for the same details again without a reason. Name and phone always repeat, because they link the answers.
    Decide the rest yourself: question kinds, order, what is required. Mention those choices with the preview.
 3. Read "The standard format" and "The brand" in CLAUDE.md and the current `forms/intake.json`. The new form follows that format unless the owner asked for something else. Write `forms/drafts/<id>.json` in the same shape, without `version` and `status`:
    - `id`: short English, lowercase with hyphens. It appears in the link, so nothing private.

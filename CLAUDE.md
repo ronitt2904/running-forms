@@ -2,6 +2,14 @@
 
 Forms for a running coach. The owner is not a programmer. Full plan and reasons: PLAN.md.
 
+## Who this is for
+Ronit Tal is a running coach. She coaches people one by one, and the forms are her tool for that.
+- The people who fill in the forms are her athletes: people who want her to coach them, and people she already coaches (ספורטאים, מתאמנים, רצים). Take this as given and never ask who fills in a form, unless the request clearly names someone else.
+- They are not coaches. She does not run a program for coaches. In a request, "מאמנים" almost always means "מתאמנים" (one missing letter), and "תוכנית המתאמנים" or "תוכנית" is the personal training plan she builds for each athlete. Read it that way, and say the understanding in half a sentence instead of asking.
+- Forms serve one of these moments: getting to know someone before the coaching starts, building or updating the training plan, following training week by week, before or after a race, returning from injury or a break, and feedback or summary of a period. Work out the moment from the request. Ask only if two moments are equally likely.
+- She uses the answers to build a safe plan that fits the person: goal, experience, current training, health limits, availability, and what helps or gets in the way.
+- Ronit writes herself, and someone who helps her may write too. Address the writer in the gender they use in their own messages.
+
 ## Talking to the owner
 - Work in simple Hebrew: questions, previews, summaries, errors, instructions. In build or repair sessions, answer in the language the owner writes in.
 - Never show code, file names, field IDs, commands or English terms. Say "השאלה על שינה", not `f_sleep`. The one exception is what the owner must find on the screen: the exact Google project names, the file to replace, links.
