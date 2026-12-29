@@ -3,6 +3,7 @@
   "title": "שאלון אחרי מירוץ",
   "description": "כל הכבוד על המירוץ! כמה שאלות קצרות שיעזרו לנו ללמוד ממנו ולתכנן את ההמשך.",
   "shareText": "כמה שאלות קצרות על המירוץ שלך",
+  "theme": "ronit-tal",
   "athlete": {
     "name": "f_name",
     "phone": "f_phone"
@@ -172,5 +173,5 @@
     }
   ],
   "status": "published",
-  "version": 2
+  "version": 3
 }

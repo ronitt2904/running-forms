@@ -21,6 +21,7 @@ function check(d, id) {
   if (d.id !== id || !/^[a-z][a-z0-9-]{1,40}$/.test(id)) bad('id must match the file name: lowercase letters, digits, hyphens');
   for (const k of ['title', 'description']) if (!d[k]?.trim()) bad(`missing ${k}`);
   if (!d.steps?.length || !d.athlete || !Array.isArray(d.coachView)) { bad('needs steps, athlete and coachView'); return { errors, notes }; }
+  if (d.theme && (!/^[a-z][a-z0-9-]*$/.test(d.theme) || !['css', 'webp'].every((x) => fs.existsSync(`engine/themes/${d.theme}.${x}`)))) bad(`unknown theme ${d.theme}`);
   for (const s of d.steps) {
     if (!s.id || !s.title || !s.shortTitle || !s.fields?.length) bad(`page "${s.title}" needs id, title, shortTitle and fields`);
     for (const f of s.fields || []) {
@@ -80,7 +81,7 @@ function page(d) {
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${s}">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../engine/form.css">
+<link rel="stylesheet" href="../../engine/form.css">${d.theme ? `\n<link rel="stylesheet" href="../../engine/themes/${d.theme}.css">` : ''}
 </head>
 <body data-form="${d.id}">
 <div id="app"><p class="loading">טוען את הטופס...</p></div>
@@ -123,13 +124,16 @@ if (cmd === 'check') {
   const d = read(fs.existsSync(draft(id)) ? draft(id) : live(id)), r = check(d, id);
   if (r.errors.length) stop(r.errors);
   const css = fs.readFileSync('engine/form.css', 'utf8').replace(/url\((fonts\/[^)]+)\)/g, (_, p) => `url(data:font/woff2;base64,${fs.readFileSync('engine/' + p).toString('base64')})`);
+  const theme = d.theme ? fs.readFileSync(`engine/themes/${d.theme}.css`, 'utf8') : '';
+  const logo = d.theme ? `window.FORMS_LOGO = "data:image/webp;base64,${fs.readFileSync(`engine/themes/${d.theme}.webp`).toString('base64')}";` : '';
   fs.mkdirSync('preview', { recursive: true });
   fs.writeFileSync(`preview/${id}.html`, `<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>תצוגה מקדימה</title>
 <style>${css}
+${theme}
 .preview-bar { padding: 10px 16px; background: #fde68a; text-align: center; font-weight: 700; }</style></head>
 <body data-form="${id}"><p class="preview-bar no-print">תצוגה מקדימה. שום דבר לא נשלח ולא נשמר.</p><div id="app"></div>
-<script>window.FORMS_PREVIEW = ${JSON.stringify({ version: 0, ...d }).replace(/</g, '\\u003c')};</script>
+<script>${logo}window.FORMS_PREVIEW = ${JSON.stringify({ version: 0, ...d }).replace(/</g, '\\u003c')};</script>
 <script>${fs.readFileSync('engine/form.js', 'utf8')}</script></body></html>`);
   if (r.notes.length) console.log(r.notes.join('\n'));
   console.log(`preview/${id}.html`);

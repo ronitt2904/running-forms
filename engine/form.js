@@ -173,7 +173,8 @@
   // ---------- screens ----------
   function header(progress) {
     var total = def.steps.length, now = state.step;
-    var head = el('header', { class: 'head' }, el('div', { class: 'head-top' }, el('h1', { text: def.title }),
+    var logo = def.theme ? el('img', { class: 'logo', src: window.FORMS_LOGO || '../../engine/themes/' + def.theme + '.webp', alt: 'רונית טל, מאמנת הריצה שלך', width: 960, height: 556 }) : null;
+    var head = el('header', { class: 'head' }, el('div', { class: 'head-top' }, logo, el('h1', { text: def.title }),
       now === 0 && view === 'step' ? el('p', { class: 'intro', text: def.description }) : null));
     if (!progress) return head;
     var pct = Math.round((now + 1) / total * 100);

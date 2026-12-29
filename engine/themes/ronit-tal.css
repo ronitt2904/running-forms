@@ -1,0 +1,37 @@
+/* Ronit Tal look, from the logo: navy and teal, forward-leaning headings, and the sweeping road under the runner. Loaded after form.css. */
+:root { --ink: #0b2038; --muted: #4b6072; --line: #bfd0d6; --field-line: #738b98; --page: #e9f3f3; --navy: #001c38; --blue: #001c38; --green: #007a75; --mint: #00a29b; --teal: #00a29b; --tint: #e3f4f3; }
+:focus-visible, .choice input:focus-visible + span { outline-color: var(--teal); }
+
+.head { position: relative; background: #fff; color: var(--navy); padding: 24px 12px 62px; text-align: center; }
+.head::after { content: ''; position: absolute; inset: auto 0 0; height: 54px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 860 54' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='.12' stop-color='%23001c38'/%3E%3Cstop offset='.5' stop-color='%2300a29b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 52C210 12 500-8 780 42 520 12 250 20 0 52Z'/%3E%3Cpath fill='%2300a29b' d='M470 9C620 4 760 14 860 38 750 20 620 10 470 9Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.logo { display: block; width: min(100%, 300px); height: auto; margin: 0 auto 18px; }
+.head:not(:has(.intro)) .logo { width: 190px; margin-bottom: 10px; }
+.head h1, .step-head h2, .success h2 { font-style: oblique; font-weight: 800; color: var(--navy); }
+.head .intro { margin-inline: auto; color: var(--muted); text-wrap: balance; }
+.progress-row, .dots button { color: var(--muted); }
+.progress-row b { color: var(--green); }
+.bar { background: #d5e5e7; }
+.dots [aria-current] span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.dots [aria-current] small { color: var(--navy); }
+
+.card { padding-top: 12px; }
+.step-head, .nav, .summary dl > div { border-color: #d5e5e7; }
+.label { color: var(--navy); }
+.note, .status { background: var(--tint); }
+.input:focus { outline-color: #8fd6d2; border-color: var(--green); }
+.choice span { border-radius: 10px; }
+.choice input:hover:not(:checked) + span { background: var(--tint); border-color: var(--green); }
+.btn:hover { background: var(--tint); }
+.btn.main:hover { background: #0d3558; }
+.btn.send:hover { background: #005f5b; }
+.btn.danger:hover { background: #991b1b; }
+.summary h3 { border-color: var(--teal); color: var(--navy); }
+dialog::backdrop { background: rgb(0 28 56 / .55); }
+
+@media (min-width: 640px) {
+  .head { padding: 32px 24px 84px; }
+  .head::after { height: 72px; }
+  .logo { width: 400px; }
+  .head:not(:has(.intro)) .logo { width: 240px; }
+  .card { padding-top: 16px; }
+}
