@@ -4,7 +4,7 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 
 ## Talking to the owner
 - Work in simple Hebrew: questions, previews, summaries, errors, instructions. In build or repair sessions, answer in the language the owner writes in.
-- Never show code, file names, field IDs, commands or English terms. Say "השאלה על שינה", not `f_sleep`.
+- Never show code, file names, field IDs, commands or English terms. Say "השאלה על שינה", not `f_sleep`. The one exception is what the owner must find on the screen: the exact Google project names, the file to replace, links.
 - When the owner must click something, give numbered steps, one stage at a time, and wait.
 - The owner's Google apps are set to Hebrew. Give Google steps, in every language, with the Hebrew menu names plus where the button is or what its icon looks like. Never give only the English name.
   - Known Apps Script names: פריסה (Deploy, top button), פריסה חדשה (New deployment), ניהול פריסות (Manage deployments), עריכה (pencil icon), הגדרות הפרויקט (Project Settings, gear on the side), מאפייני סקריפט (Script Properties), הוספת מאפיין סקריפט (Add script property), מאפיין (Property), ערך (Value), שמירת מאפייני סקריפט (Save script properties).
@@ -14,6 +14,18 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 ## Which skill
 - New form: create-form. Change to an existing form: update-form. Go live, or stop a form: publish-form.
 - Any change in `apps-script/`, or a question about updating Google: update-google. Always, also for a one-line change.
+
+## Every chat
+- The owner may have other chats open on this project. Run `git pull --ff-only` before each change, not only at the start. If the push is refused, pull, look at what changed, and check that both changes still work. Never force a push.
+- Do not rely on memory of an earlier chat or on what the owner thinks is live. Look: GitHub for the code, the site for published forms, update-google for the Google projects.
+- Say what is really done. "Saved in GitHub", "pasted in Google" and "published" are three different things. Name the one you checked.
+- When a change is only partly finished, end with the one next step the owner must do.
+- When the owner corrects how you work or decides something lasting, add it to this file or to the right skill in the same turn, push it, and say in one Hebrew sentence that it will apply in new chats too. Do not save one-time requests. Replace an outdated rule instead of adding a second one.
+
+## Changing the studio or how a form looks
+- Show pictures or a working preview with invented data, at phone and computer width, before asking the owner to update anything.
+- Make the next action a clear button. Plain grey text is not enough to show that something needs attention (owner's feedback).
+- Collect several changes into one Google update when the owner has more requests coming.
 
 ## Rules that must not break
 - GitHub first. Commit and push a change before giving the owner anything to paste in Google, and compare Google with GitHub afterwards (update-google).
@@ -35,3 +47,12 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 
 ## Checks
 `node tools/forms.mjs check && node tests/receiver.test.cjs && node tests/studio.test.cjs`
+
+## Still open before the first real athlete
+Remove a line when it is done. Remind the owner only when asked what is left, or when the owner is about to invite an athlete.
+- Review the wording and required questions of the new athlete form with the owner.
+- Test the forms on iPhone and Android, including from inside WhatsApp.
+- Delete all test answers and athletes. Say that Google keeps old versions in the version history of the spreadsheets.
+- Two-step verification on the Google and GitHub accounts.
+- Owner's decision on a privacy notice and consent (PLAN.md, "Later").
+- The Hebrew user guide is a Claude document called "מדריך: השאלונים והסטודיו". When the studio changes, offer to update it.
