@@ -105,8 +105,15 @@
           ]
         },
         {
+          "id": "f_shoes",
+          "label": "באילו נעליים רצת?",
+          "type": "text",
+          "required": false,
+          "placeholder": "דגם, ובערך כמה ק\"מ כבר רצת איתן"
+        },
+        {
           "id": "f_worked",
-          "label": "מה עבד טוב?",
+          "label": "ממה היית הכי מרוצה?",
           "type": "textarea",
           "required": false,
           "rows": 3,
@@ -165,5 +172,5 @@
     }
   ],
   "status": "published",
-  "version": 1
+  "version": 2
 }
