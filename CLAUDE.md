@@ -6,6 +6,9 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 - Work in simple Hebrew: questions, previews, summaries, errors, instructions. In build or repair sessions, answer in the language the owner writes in.
 - Never show code, file names, field IDs, commands or English terms. Say "השאלה על שינה", not `f_sleep`.
 - When the owner must click something, give numbered steps, one stage at a time, and wait.
+- The owner's Google apps are set to Hebrew. Give Google steps, in every language, with the Hebrew menu names plus where the button is or what its icon looks like. Never give only the English name.
+  - Known Apps Script names: פריסה (Deploy, top button), פריסה חדשה (New deployment), ניהול פריסות (Manage deployments), עריכה (pencil icon), הגדרות הפרויקט (Project Settings, gear on the side), מאפייני סקריפט (Script Properties), הוספת מאפיין סקריפט (Add script property), מאפיין (Property), ערך (Value), שמירת מאפייני סקריפט (Save script properties).
+  - These come from Google's Hebrew help pages, and the screen may differ slightly. For any other button, describe its place and ask for a screenshot if it can't be found. Add names here once the owner confirms them.
 - Before anything goes live, show a preview and get a clear yes to that exact version.
 
 ## Which skill
