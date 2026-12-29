@@ -1,0 +1,205 @@
+{
+  "id": "return-to-running",
+  "title": "חוזרים לרוץ",
+  "description": "טוב שחזרת! כמה שאלות על ההפסקה ועל ההרגשה שלך היום, כדי שנוכל לבנות לך חזרה הדרגתית ובטוחה, בקצב שלך.",
+  "shareText": "כמה שאלות קצרות לקראת החזרה שלך לריצה",
+  "theme": "ronit-tal",
+  "athlete": {
+    "name": "f_name",
+    "phone": "f_phone"
+  },
+  "steps": [
+    {
+      "id": "step_1",
+      "shortTitle": "ההפסקה",
+      "title": "פרטים על ההפסקה",
+      "description": "השאלות עם הכוכבית הן שאלות חובה.",
+      "fields": [
+        {
+          "id": "f_name",
+          "label": "שם מלא",
+          "type": "text",
+          "required": true,
+          "width": "half",
+          "placeholder": "ישראל ישראלי"
+        },
+        {
+          "id": "f_phone",
+          "label": "טלפון",
+          "type": "tel",
+          "required": true,
+          "width": "half",
+          "placeholder": "050-0000000"
+        },
+        {
+          "id": "f_break_start",
+          "label": "ממתי ההפסקה? (תאריך משוער)",
+          "type": "date",
+          "required": false,
+          "max": "today"
+        },
+        {
+          "id": "f_reason",
+          "label": "מה הייתה הסיבה להפסקה?",
+          "type": "radio",
+          "required": false,
+          "options": [
+            "פציעה",
+            "מחלה",
+            "הריון או לידה",
+            "עומס, חופשה או סיבה אישית",
+            "אחר"
+          ]
+        },
+        {
+          "id": "f_injury",
+          "label": "מה הייתה הפציעה, ואיך היא התחילה?",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "placeholder": "למשל: כאב בשוק ימין שהופיע אחרי ריצה ארוכה...",
+          "showIf": {
+            "field": "f_reason",
+            "equals": [
+              "פציעה"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "step_2",
+      "shortTitle": "המצב היום",
+      "title": "איך ההרגשה היום?",
+      "description": "כדי שנדע מאיפה נכון להתחיל וממה להיזהר",
+      "fields": [
+        {
+          "id": "f_pain",
+          "label": "האם יש כאב או מגבלה כיום?",
+          "type": "yesno",
+          "required": true,
+          "options": [
+            "אין",
+            "רק במאמץ",
+            "גם ביומיום"
+          ],
+          "detail": {
+            "when": [
+              "רק במאמץ",
+              "גם ביומיום"
+            ],
+            "label": "איפה, ומה מחמיר או מקל?"
+          }
+        },
+        {
+          "id": "f_clearance",
+          "label": "האם קיבלת אישור מרופא/ה או מפיזיותרפיסט/ית לחזור לרוץ?",
+          "type": "radio",
+          "required": true,
+          "options": [
+            "כן",
+            "עדיין לא",
+            "לא נבדקתי",
+            "לא רלוונטי"
+          ]
+        },
+        {
+          "id": "f_instructions",
+          "label": "הנחיות, הגבלות או טיפול שקיבלת",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "placeholder": "למשל: תרגילי חיזוק, להימנע מירידות, תרופות..."
+        },
+        {
+          "id": "f_activity",
+          "label": "איזו פעילות עשית בשבועיים האחרונים?",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "placeholder": "הליכה, ריצה קלה, כוח, שחייה... כמה זמן, ואיך הרגשת אחרי"
+        }
+      ]
+    },
+    {
+      "id": "step_3",
+      "shortTitle": "החזרה",
+      "title": "החזרה שלך",
+      "description": "מה חשוב לך, ומה יעזור לך לחזור בביטחון",
+      "fields": [
+        {
+          "id": "f_goal",
+          "label": "לאן היית רוצה להגיע בחודשים הקרובים?",
+          "type": "textarea",
+          "required": true,
+          "rows": 3,
+          "placeholder": "למשל: לחזור לרוץ 3 פעמים בשבוע, מירוץ מסוים..."
+        },
+        {
+          "id": "f_avail",
+          "label": "באילו ימים ושעות תוכל/י להתאמן כרגע?",
+          "type": "textarea",
+          "required": false,
+          "rows": 2,
+          "placeholder": "למשל: ראשון ורביעי בבוקר, שישי..."
+        },
+        {
+          "id": "f_confidence",
+          "label": "כמה ביטחון יש לך בחזרה לריצה?",
+          "type": "radio",
+          "required": false,
+          "options": [
+            "הרבה",
+            "בינוני",
+            "מעט"
+          ]
+        },
+        {
+          "id": "f_worry",
+          "label": "האם יש משהו שמדאיג אותך בחזרה?",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "placeholder": "למשל: שהכאב יחזור, שהכושר ירד..."
+        },
+        {
+          "id": "f_extra",
+          "label": "משהו נוסף שכדאי שנדע",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "placeholder": "כל דבר שעולה לך..."
+        }
+      ]
+    }
+  ],
+  "coachView": [
+    {
+      "title": "כאב, פציעה והנחיות",
+      "fields": [
+        "f_pain",
+        "f_clearance",
+        "f_instructions",
+        "f_injury"
+      ]
+    },
+    {
+      "title": "יעד",
+      "fields": [
+        "f_goal"
+      ]
+    },
+    {
+      "title": "לתכנון החזרה",
+      "fields": [
+        "f_reason",
+        "f_break_start",
+        "f_activity",
+        "f_avail",
+        "f_confidence"
+      ]
+    }
+  ],
+  "status": "published",
+  "version": 1
+}
