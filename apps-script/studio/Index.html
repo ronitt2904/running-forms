@@ -60,7 +60,13 @@ h2 { font-size: 19px; line-height: 1.35; }
 .qa dt { color: var(--muted); font-size: 15px; }
 .qa dd { white-space: pre-wrap; text-align: right; }
 .qa .empty { color: var(--muted); }
-.match { background: #e0f2fe; }
+.match { background: #fff7e6; border: 2px solid #d97706; }
+.match ul { list-style: none; margin-top: 10px; }
+.match li { border-top: 1px solid #eed9b0; }
+.match li label, .match li > span { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; }
+.match input { width: 22px; height: 22px; flex: none; accent-color: var(--blue); }
+.match .hint { margin-top: 12px; }
+.badge { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-inline-start: 6px; padding: 0 6px; border-radius: 12px; background: #fbbf24; color: #1c1300; font-size: 14px; font-weight: 700; }
 .end { margin-top: 32px; }
 .wait { padding: 56px 16px; text-align: center; color: var(--muted); }
 dialog { border: 0; border-radius: 16px; padding: 24px; width: min(100% - 32px, 420px); color: inherit; }
@@ -132,7 +138,8 @@ dialog p { margin-top: 8px; }
     var mine = ++ticket;
     var active = state.v === 'response' ? 'responses' : state.v === 'athlete' ? 'athletes' : state.v;
     document.getElementById('tabs').replaceChildren.apply(document.getElementById('tabs'), TABS.map(function (t) {
-      return el('button', { type: 'button', text: t[1], 'aria-current': t[0] === active ? 'page' : null, onclick: function () { search.form = ''; open({ v: t[0] }); } });
+      return el('button', { type: 'button', text: t[1], 'aria-current': t[0] === active ? 'page' : null, onclick: function () { search.form = ''; open({ v: t[0] }); } },
+        t[0] === 'athletes' && groups().length ? el('span', { class: 'badge', 'aria-label': 'כפילויות לבדיקה: ' + groups().length, text: groups().length }) : null);
     }));
     window.scrollTo(0, 0);
     if (state.v === 'response') return responseScreen(mine);
@@ -205,12 +212,51 @@ dialog p { margin-top: 8px; }
     function draw() {
       fill(holder, list.filter(function (a) { return match(a.name, search.athletes); }).map(function (a) {
         return el('li', null, el('button', { type: 'button', class: 'row', onclick: function () { open({ v: 'athlete', id: a.id }); } },
-          el('span', null, el('b', { text: a.name }), a.matches.length ? el('span', { class: 'sub', text: 'ייתכן שמופיע/ה פעמיים' }) : null),
+          el('span', null, el('b', { text: a.name }), null),
           el('span', { class: 'when', text: count(responsesOf(a.id).length, 'טופס אחד', 'טפסים', 'אין טפסים') })));
       }), list.length ? 'לא נמצאו ספורטאים מתאימים.' : 'עדיין אין ספורטאים.');
     }
     draw();
-    return title('ספורטאים').concat(el('div', { class: 'tools' }, searchBox('athletes', draw)), holder);
+    return title('ספורטאים').concat(groups().map(duplicates), el('div', { class: 'tools' }, searchBox('athletes', draw)), holder);
+  }
+  // Athletes who share a phone number, gathered into groups.
+  function groups() {
+    var seen = {}, out = [];
+    data.athletes.forEach(function (a) {
+      if (seen[a.id] || !a.matches.length) return;
+      var group = [], queue = [a.id];
+      while (queue.length) {
+        var id = queue.pop();
+        if (seen[id]) continue;
+        seen[id] = true; group.push(athlete(id));
+        queue = queue.concat(athlete(id).matches);
+      }
+      out.push(group.sort(function (x, y) { return x.created < y.created ? -1 : 1; }));
+    });
+    return out;
+  }
+  function duplicates(group) {
+    var many = group.length > 2, one = group.every(function (a) { return a.name === group[0].name; });
+    var rows = group.map(function (a) {
+      var box = many ? el('input', { type: 'checkbox', checked: true, value: a.id }) : null;
+      return el('li', null, el(many ? 'label' : 'span', null, box, el('span', null, el('b', { text: a.name }), el('span', { class: 'sub', text: ' · ' + count(responsesOf(a.id).length, 'טופס אחד', 'טפסים', 'אין טפסים') + ' · ' + date(a.created, true) }))));
+    });
+    var warn = el('p', { class: 'err', role: 'alert', hidden: true, text: 'כדי לאחד צריך לסמן לפחות שתי רשומות.' });
+    var panel = el('section', { class: 'panel match' },
+      el('h2', { text: one ? group[0].name + ' מופיע/ה ' + (many ? group.length + ' פעמים' : 'פעמיים') : 'אולי אלה אותו אדם?' }),
+      el('p', { text: 'לכל הרשומות האלה יש אותו מספר טלפון. האם זה אותו אדם?' }), el('ul', null, rows),
+      many ? el('p', { class: 'sub hint', text: 'אפשר להוריד את הסימון ממי שהוא אדם אחר.' }) : null, warn,
+      el('div', { class: 'actions' },
+        button('כן, לאחד לספורטאי אחד', function () {
+          var ids = many ? Array.from(panel.querySelectorAll('input:checked'), function (i) { return i.value; }) : group.map(function (a) { return a.id; });
+          warn.hidden = ids.length > 1;
+          if (ids.length < 2) return;
+          ask('לאחד לספורטאי אחד?', (ids.length === 2 ? 'שתי הרשומות יהפכו' : ids.length + ' הרשומות יהפכו') + ' לספורטאי אחד, וכל הטפסים יופיעו אצלו. יישמרו פרטי הקשר החדשים ביותר. אי אפשר לבטל את האיחוד.', 'איחוד', 'main', ['joinAthletes', ids], function () { return { v: 'athlete', id: ids.find(athlete) }; });
+        }, 'main'),
+        button('לא, אלה אנשים שונים', function () {
+          ask('להשאיר בנפרד?', 'ההצעה לאחד את הרשומות האלה לא תופיע שוב.', 'להשאיר בנפרד', 'main', ['keepSeparate', group.map(function (a) { return a.id; })], function () { return state; });
+        })));
+    return panel;
   }
   function responsesOf(id) { return allResponses().filter(function (r) { return r.athleteId === id; }); }
 
@@ -223,16 +269,7 @@ dialog p { margin-top: 8px; }
       el('div', null, el('dt', { text: 'טלפון' }), el('dd', { text: a.phone || 'לא צוין' })),
       el('div', null, el('dt', { text: 'אימייל' }), el('dd', { text: a.email || 'לא צוין' })),
       el('div', null, el('dt', { text: 'נוסף/ה בתאריך' }), el('dd', { text: date(a.created) })));
-    return [el('button', { type: 'button', class: 'back', text: 'כל הספורטאים', onclick: function () { open({ v: 'athletes' }); } })].concat(title(a.name), a.matches.map(function (id) {
-      var b = athlete(id);
-      return el('section', { class: 'panel match' }, el('h2', { text: 'אולי זה אותו אדם?' }),
-        el('p', { text: 'גם אצל ' + b.name + ' (נוסף/ה ב-' + date(b.created) + ') מופיע אותו מספר טלפון.' }),
-        el('div', { class: 'actions' },
-          button('כן, לאחד', function () { ask('לאחד את ' + a.name + ' ואת ' + b.name + '?', 'כל הטפסים של שניהם יופיעו תחת ספורטאי אחד, עם פרטי הקשר החדשים יותר. אי אפשר לבטל את האיחוד.', 'איחוד', 'main', ['joinAthletes', a.id, b.id], function () {
-            return athlete(a.id) ? { v: 'athlete', id: a.id } : { v: 'athlete', id: b.id };
-          }); }, 'main'),
-          button('לא, אלה שני אנשים', function () { ask('להשאיר כשני אנשים?', 'ההצעה לאחד ביניהם לא תופיע שוב.', 'להשאיר בנפרד', 'main', ['keepSeparate', a.id, b.id], function () { return { v: 'athlete', id: a.id }; }); })));
-    }), details, el('h2', { text: 'טפסים', style: 'margin-top:28px' }), list.length ? el('ul', { class: 'list' }, list.map(function (r) { return responseRow(r, false); })) : el('p', { class: 'sub', text: 'אין טפסים שמורים.' }),
+    return [el('button', { type: 'button', class: 'back', text: 'כל הספורטאים', onclick: function () { open({ v: 'athletes' }); } })].concat(title(a.name), groups().filter(function (g) { return g.indexOf(a) >= 0; }).map(duplicates), details, el('h2', { text: 'טפסים', style: 'margin-top:28px' }), list.length ? el('ul', { class: 'list' }, list.map(function (r) { return responseRow(r, false); })) : el('p', { class: 'sub', text: 'אין טפסים שמורים.' }),
       el('div', { class: 'end' }, button('מחיקת הספורטאי', function () {
         ask('למחוק את ' + a.name + '?', 'יימחקו פרטי הקשר וגם ' + count(list.length, 'הטופס היחיד', 'הטפסים', 'כל מידע נוסף') + ' של הספורטאי. אי אפשר לשחזר מכאן.', 'מחיקה', 'danger', ['deleteAthlete', a.id], function () { return { v: 'athletes' }; });
       }, 'warn')));
@@ -285,7 +322,8 @@ dialog p { margin-top: 8px; }
     var by = {}, used = {}, out = [], blank = 0;
     r.def.steps.forEach(function (s) { s.fields.forEach(function (f) { by[f.id] = f; }); });
     r.coachView.forEach(function (g) {
-      var fields = g.fields.filter(function (id) { return by[id]; }).map(function (id) { used[id] = true; return by[id]; });
+      var fields = g.fields.filter(function (id) { return by[id] && visible(by[id], r.answers); }).map(function (id) { used[id] = true; return by[id]; });
+      g.fields.forEach(function (id) { used[id] = true; });
       if (fields.length) out.push(group(g.title, fields, r.answers, 'key'));
     });
     r.def.steps.forEach(function (s) {

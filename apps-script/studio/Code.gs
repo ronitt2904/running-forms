@@ -109,37 +109,46 @@ function deleteAthlete(athleteId) {
   return getStudio();
 }
 
-// Two records of one person become one. The older ID stays, with the newer contact details.
-function joinAthletes(idA, idB) {
+// Several records of one person become one. The oldest ID stays, with the newest contact details.
+function joinAthletes(ids) {
   requireOwner_();
   var table = read_(athletesFile_(), 'Athletes');
-  var pair = table.rows.filter(function (a) { return a.athlete_id === idA || a.athlete_id === idB; })
-    .sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
-  if (idA === idB || pair.length !== 2) throw new Error('Athletes not found');
-  var keep = pair[0], drop = pair[1], files = formFiles_();
+  var group = pick_(table, ids).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+  var keep = group[0], drop = group.slice(1), files = formFiles_();
+  var dropIds = drop.map(function (a) { return a.athlete_id; });
   Object.keys(files).forEach(function (id) {
     var t = read_(SpreadsheetApp.openById(files[id]), 'Responses');
-    t.rows.forEach(function (r) { if (r.athlete_id === drop.athlete_id) setCell_(t, r.row_, 'athlete_id', keep.athlete_id); });
+    t.rows.forEach(function (r) { if (dropIds.indexOf(r.athlete_id) >= 0) setCell_(t, r.row_, 'athlete_id', keep.athlete_id); });
   });
-  ['name', 'phone', 'email'].forEach(function (k) { if (drop[k]) setCell_(table, keep.row_, k, drop[k]); });
+  ['name', 'phone', 'email'].forEach(function (k) {
+    var newest = drop.filter(function (a) { return a[k]; }).pop();
+    if (newest) setCell_(table, keep.row_, k, newest[k]);
+  });
   SpreadsheetApp.flush();
-  clearRows_(athletesFile_(), 'Athletes', 'athlete_id', drop.athlete_id);
+  dropIds.forEach(function (id) { clearRows_(athletesFile_(), 'Athletes', 'athlete_id', id); });
   return getStudio();
 }
 
-function keepSeparate(idA, idB) {
+function keepSeparate(ids) {
   requireOwner_();
   var table = read_(athletesFile_(), 'Athletes');
+  var group = pick_(table, ids);
   if (table.ids.indexOf('not_same') < 0) {
     var col = table.ids.length + 1;
     table.sheet.getRange(1, col, 2, 1).setValues([['not_same'], ['לא אותו אדם']]);
     table.ids.push('not_same');
   }
-  table.rows.forEach(function (a) {
-    if (a.athlete_id === idA) setCell_(table, a.row_, 'not_same', split_(a.not_same).concat(idB).join(','));
+  group.forEach(function (a, i) {
+    var others = group.slice(i + 1).map(function (b) { return b.athlete_id; });
+    if (others.length) setCell_(table, a.row_, 'not_same', split_(a.not_same).concat(others).join(','));
   });
   SpreadsheetApp.flush();
   return getStudio();
+}
+function pick_(table, ids) {
+  var group = table.rows.filter(function (a) { return a.athlete_id && ids.indexOf(a.athlete_id) >= 0; });
+  if (!Array.isArray(ids) || ids.length < 2 || group.length !== ids.length) throw new Error('Athletes not found');
+  return group;
 }
 
 // ---------- Spreadsheets. Row 1 holds field IDs, row 2 holds Hebrew labels ----------
