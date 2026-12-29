@@ -371,5 +371,15 @@
     remember('replaceState', { view: 'step', step: state.step });
     show('step', resumed ? 'המשכנו מהמקום שבו הפסקת. התשובות הקודמות נשמרו.' : '');
   }
-  start();
+  // The owner can close a form in the studio. If the question fails, the form stays open and the receiver decides on sending.
+  async function askIfOpen() {
+    if (preview) return;
+    try {
+      var res = await fetch(window.FORMS_CONFIG.receiver + '?form=' + encodeURIComponent(formId));
+      if ((await res.json()).open !== false || view === 'done') return;
+      def = null;
+      message('הטופס הזה לא פעיל כרגע.');
+    } catch (e) { /* the form stays open */ }
+  }
+  start().then(function () { if (def && def.status === 'published') askIfOpen(); });
 })();

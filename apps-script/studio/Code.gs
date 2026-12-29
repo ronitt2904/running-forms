@@ -50,6 +50,14 @@ function getStudio() {
       };
     }).sort(function (a, b) { return a.time < b.time ? 1 : a.time > b.time ? -1 : 0; });
   });
+  // A deleted form that still has answers is shown as archived, so answers can never disappear from view.
+  var marks = marks_();
+  forms = forms.filter(function (form) { return marks[form.id] !== 'deleted' || form.responses.length; });
+  forms.forEach(function (form) {
+    if (!marks[form.id]) return;
+    form.canRestore = form.status === 'published';
+    form.status = 'archived';
+  });
   return JSON.stringify({ forms: forms, athletes: athletes_() });
 }
 
@@ -100,6 +108,26 @@ function deleteResponse(formId, submissionId) {
   return getStudio();
 }
 
+// The status in the Forms tab closes a form. The receiver checks it on every submission.
+function archiveForm(formId) { return markForm_(formId, 'archived'); }
+function restoreForm(formId) { return markForm_(formId, ''); }
+// Deletes a form nobody answered. If an answer arrived in the meantime, the form is archived instead.
+function deleteForm(formId) { return markForm_(formId, 'deleted'); }
+function markForm_(formId, mark) {
+  requireOwner_();
+  var files = formFiles_();
+  if (!files.hasOwnProperty(formId) && !fetchIndex_().some(function (f) { return f.id === formId; })) throw new Error('Unknown form');
+  if (mark === 'deleted' && files.hasOwnProperty(formId) && responses_(SpreadsheetApp.openById(files[formId])).length) mark = 'archived';
+  var table = read_(athletesFile_(), 'Forms');
+  addColumn_(table, 'studio_status', 'מצב בסטודיו');
+  var row = table.rows.filter(function (r) { return r.form_id === formId; })[0];
+  var at = row ? row.row_ : Math.max(table.sheet.getLastRow(), 2) + 1;
+  if (!row) setCell_(table, at, 'form_id', formId);
+  setCell_(table, at, 'studio_status', mark);
+  SpreadsheetApp.flush();
+  return getStudio();
+}
+
 function deleteAthlete(athleteId) {
   requireOwner_();
   if (!athleteId) throw new Error('Missing athlete');
@@ -133,11 +161,7 @@ function keepSeparate(ids) {
   requireOwner_();
   var table = read_(athletesFile_(), 'Athletes');
   var group = pick_(table, ids);
-  if (table.ids.indexOf('not_same') < 0) {
-    var col = table.ids.length + 1;
-    table.sheet.getRange(1, col, 2, 1).setValues([['not_same'], ['לא אותו אדם']]);
-    table.ids.push('not_same');
-  }
+  addColumn_(table, 'not_same', 'לא אותו אדם');
   group.forEach(function (a, i) {
     var others = group.slice(i + 1).map(function (b) { return b.athlete_id; });
     if (others.length) setCell_(table, a.row_, 'not_same', split_(a.not_same).concat(others).join(','));
@@ -159,7 +183,12 @@ function athletesFile_() {
 }
 function formFiles_() {
   var out = {};
-  read_(athletesFile_(), 'Forms').rows.forEach(function (r) { if (r.form_id) out[r.form_id] = r.spreadsheet_id; });
+  read_(athletesFile_(), 'Forms').rows.forEach(function (r) { if (r.form_id && r.spreadsheet_id) out[r.form_id] = r.spreadsheet_id; });
+  return out;
+}
+function marks_() {
+  var out = {};
+  read_(athletesFile_(), 'Forms').rows.forEach(function (r) { if (r.form_id && r.studio_status) out[r.form_id] = r.studio_status; });
   return out;
 }
 function openForm_(formId) {
@@ -189,6 +218,13 @@ function read_(file, name) {
       return row;
     })
   };
+}
+function addColumn_(table, id, label) {
+  if (table.ids.indexOf(id) >= 0) return;
+  var col = table.ids.length + 1;
+  if (table.sheet.getMaxColumns() < col) table.sheet.insertColumnsAfter(table.sheet.getMaxColumns(), 1);
+  table.sheet.getRange(1, col, 2, 1).setValues([[id], [label]]);
+  table.ids.push(id);
 }
 function setCell_(table, row, id, value) {
   table.sheet.getRange(row, table.ids.indexOf(id) + 1).setValues([[value ? "'" + value : '']]);

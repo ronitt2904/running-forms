@@ -22,3 +22,5 @@ If the owner only wants the link of a published form, give it: https://ronitt290
 
 ## Stop accepting answers
 Explain that the link will show "הטופס הזה לא פעיל כרגע" and that existing answers stay in the studio. After a yes: `node tools/forms.mjs archive <id>`, checks, commit, push, confirm on the site. To reopen, publish again.
+
+The owner can also do this alone in the studio: a form with answers gets "העברה לארכיון" and can be returned with "החזרה לפעילות", and a form without answers gets "מחיקת הטופס". That does not change the repo. If a published form does not accept answers, look at the `studio_status` column in the Forms tab. Clear it only after the owner says to reopen the form.

@@ -14,6 +14,8 @@ var ATHLETE = [
   ['athlete_id', 'מזהה ספורטאי'], ['name', 'שם'], ['phone', 'טלפון'],
   ['email', 'אימייל'], ['created_at', 'נוצר בתאריך'], ['status', 'סטטוס']
 ];
+// studio_status is written by the studio: archived or deleted means the form is closed.
+var FORMS = [['form_id', 'טופס'], ['spreadsheet_id', 'קובץ התשובות'], ['studio_status', 'מצב בסטודיו']];
 var VERSION = [['version', 'גרסה'], ['definition', 'הגדרת הטופס'], ['saved_at', 'נשמר בתאריך']];
 
 // ---------- Run once by hand, and again after changing permissions ----------
@@ -24,6 +26,7 @@ function setup() {
   props.deleteProperty('TEST_SHEET_ID');
   checkTextStorage_();
   table_(athletesFile_(), 'Athletes', ATHLETE);
+  table_(athletesFile_(), 'Forms', FORMS);
   var forms = fetchJson_('index.json');
   if (!forms) throw new Error('לא ניתן לקרוא את רשימת הטפסים מהאתר');
   forms.filter(function (f) { return f.status === 'published'; }).forEach(function (f) {
@@ -54,7 +57,29 @@ function checkTextStorage_() {
 }
 
 // ---------- Web address ----------
-function doGet() { return reply_({ ok: true }); }
+// The form page asks whether the owner closed the form in the studio. Only open or closed is returned.
+function doGet(e) {
+  var id = e && e.parameter && e.parameter.form;
+  if (!/^[a-z][a-z0-9-]{1,40}$/.test(id || '')) return reply_({ ok: true });
+  try {
+    var cache = CacheService.getScriptCache(), closed = cache.get('closed-forms');
+    if (!closed) {
+      closed = JSON.stringify(closedForms_());
+      cache.put('closed-forms', closed, 60);
+    }
+    return reply_({ ok: true, open: JSON.parse(closed).indexOf(id) < 0 });
+  } catch (err) {
+    console.error(err.stack || err);
+    return reply_({ ok: false, error: 'server' });
+  }
+}
+function closedForms_() {
+  var forms = table_(athletesFile_(), 'Forms', FORMS), last = forms.sheet.getLastRow();
+  if (last < 3) return [];
+  return forms.sheet.getRange(3, 1, last - 2, forms.ids.length).getValues()
+    .filter(function (r) { return r[forms.ids.indexOf('form_id')] && r[forms.ids.indexOf('studio_status')]; })
+    .map(function (r) { return String(r[forms.ids.indexOf('form_id')]); });
+}
 
 function doPost(e) {
   var result;
@@ -88,7 +113,7 @@ function receive_(e) {
   var forms = fetchJson_('index.json');
   if (!forms) throw new Error('Form list is unavailable');
   var entry = forms.filter(function (f) { return f.id === data.formId; })[0];
-  if (!entry || entry.status !== 'published') reject_('closed');
+  if (!entry || entry.status !== 'published' || closedForms_().indexOf(data.formId) >= 0) reject_('closed');
   var def = definition_(data.formId, data.version);
   var answers = validate_(def, data.answers);
 
@@ -229,11 +254,12 @@ function athletesFile_() {
   return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ATHLETES_SHEET_ID'));
 }
 function responsesFile_(formId, title) {
-  var forms = table_(athletesFile_(), 'Forms', [['form_id', 'טופס'], ['spreadsheet_id', 'קובץ התשובות']]);
+  var forms = table_(athletesFile_(), 'Forms', FORMS);
   var row = findRow_(forms, 'form_id', formId);
-  if (row) return SpreadsheetApp.openById(String(cell_(forms, row, 'spreadsheet_id')));
+  var saved = row ? String(cell_(forms, row, 'spreadsheet_id')) : '';
+  if (saved) return SpreadsheetApp.openById(saved);
   var file = SpreadsheetApp.create('תשובות - ' + title);
-  write_(forms, 0, { form_id: formId, spreadsheet_id: file.getId() });
+  write_(forms, row, { form_id: formId, spreadsheet_id: file.getId() });
   return file;
 }
 function fieldColumns_(def) {
