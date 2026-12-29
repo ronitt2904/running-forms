@@ -20,6 +20,7 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 - Removing a question only removes it from the form. Old answers and their column stay.
 - Never edit `forms/<id>.json`, `forms/index.json`, `forms/versions/` or `f/` by hand. Edit `forms/drafts/<id>.json` and use `node tools/forms.mjs`.
 - Read athletes' answers only when the owner asks, through the Google connection. Use invented data in tests.
+- Never join athlete records automatically, even when name and phone are identical. The studio asks and the owner decides (owner's decision, 29 December 2026).
 - Do not add a privacy notice or consent question on your own. That is an open decision of the owner (PLAN.md, "Later").
 
 ## How it fits together
