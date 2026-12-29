@@ -13,8 +13,11 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 
 ## Which skill
 - New form: create-form. Change to an existing form: update-form. Go live, or stop a form: publish-form.
+- Any change in `apps-script/`, or a question about updating Google: update-google. Always, also for a one-line change.
 
 ## Rules that must not break
+- GitHub first. Commit and push a change before giving the owner anything to paste in Google, and compare Google with GitHub afterwards (update-google).
+- Always call the Google projects by their exact names, **Running Coach Receiver** and **Running Coach Studio**, with a direct link and the name of the file to replace.
 - This repo is public. Never put answers, athlete details, spreadsheet or folder IDs, or the owner's phone or email in it, including in commit messages.
 - A field ID is permanent. Never rename or reuse one. New meaning or a different kind of answer means a new ID.
 - Removing a question only removes it from the form. Old answers and their column stay.
@@ -25,7 +28,7 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 
 ## How it fits together
 - `engine/` displays every form. `f/<id>/` is the page people open: https://ronitt2904.github.io/running-forms/f/<id>/
-- `apps-script/receiver` saves submissions, `apps-script/studio` is the owner's private page. They are two separate Google projects, and these files are copies. A change here does nothing until the owner pastes it and publishes a new version of the EXISTING deployment (Deploy > Manage deployments > edit > New version).
+- `apps-script/receiver` saves submissions, `apps-script/studio` is the owner's private page. They are two separate Google projects, and these files are copies. A change here does nothing until the owner pastes it and publishes a new version of the EXISTING deployment (see update-google).
 - The receiver reads definitions from the site, so publishing a form needs no Google changes. It remembers the form list for up to 5 minutes.
 - Google Drive folder "Running Coach": the "ספורטאים" spreadsheet (tabs Athletes and Forms) and one "תשובות - ..." spreadsheet per form. The Forms tab links a form ID to its spreadsheet. Its `studio_status` column (empty, archived or deleted) is written by the studio buttons, and any value there closes the form even if the site says it is published. A deleted form that has answers is shown as archived.
 - Writing text to Sheets from Apps Script needs a leading apostrophe. The text format alone still runs formulas.
