@@ -41,6 +41,9 @@ d = J(s3.ctx.joinAthletes(three.map((a) => a.id))); assert.equal(d.athletes.leng
   d = J(c.deleteForm('intake')); assert.equal(find(d, 'intake').status, 'archived'); assert.equal(find(d, 'intake').responses.length, 4);
   c.restoreForm('intake'); for (const x of ['a', 'b', 'c', 'e']) c.deleteResponse('intake', id(x));
   d = J(c.deleteForm('intake')); assert(!find(d, 'intake')); assert.equal(isOpen('intake'), false); assert.equal(send('f').error, 'closed');
+  // a form without answers can be archived, seen there, and returned
+  d = J(c.archiveForm('intake')); assert.equal(find(d, 'intake').status, 'archived'); assert.equal(find(d, 'intake').canRestore, true); assert.equal(find(d, 'intake').responses.length, 0); assert.equal(isOpen('intake'), false);
+  d = J(c.restoreForm('intake')); assert.equal(find(d, 'intake').status, 'published'); assert.equal(isOpen('intake'), true);
   // a form that has no spreadsheet yet: its row holds a status only, and restoring lets the receiver complete it
   d = J(c.deleteForm('later')); assert(!find(d, 'later')); assert.equal(isOpen('later'), false);
   d = J(c.restoreForm('later')); assert(find(d, 'later')); assert.equal(isOpen('later'), true);

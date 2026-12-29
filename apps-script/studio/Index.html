@@ -159,7 +159,8 @@ dialog p { margin-top: 8px; }
     var archived = data.forms.filter(function (f) { return f.status === 'archived'; });
     return title('הטפסים שלי').concat(
       active.length ? el('ul', { class: 'list' }, active.map(formCard)) : el('p', { class: 'wait', text: 'אין כרגע טפסים פעילים.' }),
-      archived.length ? [el('h2', { text: 'ארכיון', style: 'margin-top:32px' }), el('p', { class: 'sub', text: 'טפסים סגורים. הם לא מקבלים תשובות חדשות, והתשובות שכבר התקבלו נשמרות.' }), el('ul', { class: 'list' }, archived.map(formCard))] : null);
+      el('h2', { text: 'ארכיון', style: 'margin-top:32px' }), el('p', { class: 'sub', text: 'טפסים סגורים. הם לא מקבלים תשובות חדשות, והתשובות שכבר התקבלו נשמרות.' }),
+      archived.length ? el('ul', { class: 'list' }, archived.map(formCard)) : el('p', { class: 'panel sub', text: 'אין טפסים בארכיון.' }));
   }
   function formCard(f) {
     var n = f.responses.length, live = f.status === 'published';
@@ -173,11 +174,11 @@ dialog p { margin-top: 8px; }
       f.canRestore ? button('החזרה לפעילות', function () {
         ask('להחזיר את "' + f.title + '" לפעילות?', 'הקישור הקיים יחזור לעבוד, ואפשר יהיה שוב למלא את הטופס. זה יכול לקחת כדקה.', 'החזרה לפעילות', 'main', ['restoreForm', f.id], home);
       }) : null,
-      n && live ? button('העברה לארכיון', function () {
-        ask('להעביר את "' + f.title + '" לארכיון?', 'הטופס ייסגר והקישור יפסיק לעבוד. ' + (n === 1 ? 'התשובה שהתקבלה תישאר' : n + ' התשובות שהתקבלו יישארו') + ' בסטודיו. אפשר להחזיר את הטופס לפעילות בכל זמן.', 'העברה לארכיון', 'main', ['archiveForm', f.id], home);
-      }, 'warn') : null,
+      live ? button('העברה לארכיון', function () {
+        ask('להעביר את "' + f.title + '" לארכיון?', 'הטופס ייסגר והקישור יפסיק לעבוד. ' + count(n, 'התשובה שהתקבלה תישאר בסטודיו. ', 'התשובות שהתקבלו יישארו בסטודיו. ', '') + 'אפשר להחזיר את הטופס לפעילות בכל זמן.', 'העברה לארכיון', 'main', ['archiveForm', f.id], home);
+      }) : null,
       n ? null : button('מחיקת הטופס', function () {
-        ask('למחוק את "' + f.title + '"?', 'אף אחד עוד לא מילא את הטופס. הוא ייעלם מהסטודיו והקישור יפסיק לעבוד. אי אפשר לשחזר מכאן. אם בינתיים תגיע תשובה, הטופס יעבור לארכיון במקום להימחק.', 'מחיקה', 'danger', ['deleteForm', f.id], home);
+        ask('למחוק את "' + f.title + '"?', 'אף אחד עוד לא מילא את הטופס. הוא ייעלם מהסטודיו והקישור יפסיק לעבוד. אי אפשר לשחזר מכאן, ולכן אם אולי יהיה בו צורך שוב, עדיף להעביר אותו לארכיון. אם בינתיים תגיע תשובה, הטופס יעבור לארכיון במקום להימחק.', 'מחיקה', 'danger', ['deleteForm', f.id], home);
       }, 'warn')));
     return li;
   }
