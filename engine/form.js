@@ -7,7 +7,7 @@
   var KEY = 'running-forms:' + formId;
   var LIMITS = { textarea: 3000, other: 500, total: 40000 };
   var ERRORS = {
-    closed: 'הטופס הזה כבר לא מקבל תשובות. כדאי לפנות למאמן/ת.',
+    closed: 'הטופס הזה כבר לא מקבל תשובות. כדאי לפנות לרונית.',
     too_large: 'התשובות ארוכות מדי. אפשר לקצר כמה מהן ולנסות שוב.',
     busy: 'יש עומס כרגע. כדאי לנסות שוב בעוד כמה דקות.',
     invalid: 'אחת התשובות לא התקבלה. כדאי לעבור על הטופס ולנסות שוב.',
@@ -173,7 +173,7 @@
   // ---------- screens ----------
   function header(progress) {
     var total = def.steps.length, now = state.step;
-    var logo = def.theme ? el('img', { class: 'logo', src: window.FORMS_LOGO || '../../engine/themes/' + def.theme + '.webp', alt: 'רונית טל, מאמנת הריצה שלך', width: 960, height: 556 }) : null;
+    var logo = def.theme && def.theme !== 'none' ? el('img', { class: 'logo', src: window.FORMS_LOGO || '../../engine/themes/' + def.theme + '.webp', alt: 'רונית טל, מאמנת הריצה שלך', width: 960, height: 556 }) : null;
     var head = el('header', { class: 'head' }, el('div', { class: 'head-top' }, logo, el('h1', { text: def.title }),
       now === 0 && view === 'step' ? el('p', { class: 'intro', text: def.description }) : null));
     if (!progress) return head;

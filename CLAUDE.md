@@ -22,6 +22,14 @@ Forms for a running coach. The owner is not a programmer. Full plan and reasons:
 - When a change is only partly finished, end with the one next step the owner must do.
 - When the owner corrects how you work or decides something lasting, add it to this file or to the right skill in the same turn, push it, and say in one Hebrew sentence that it will apply in new chats too. Do not save one-time requests. Replace an outdated rule instead of adding a second one.
 
+## The brand
+The coach is Ronit Tal (רונית טל, "מאמנת הריצה שלך"). Unless the owner says otherwise for a specific form, every form carries her logo and look:
+- Every form definition has `"theme": "ronit-tal"`: the logo at the top, navy and teal, forward-leaning headings and the road curve. `"theme": "none"` only when the owner asks for a form without it. The logo file and styles are in `engine/themes/`. Never redraw, recolor, crop or stretch the logo.
+- The words should feel like the logo too: warm, personal, moving forward, about the athlete's own way and pace (הדרך שלך, הקצב שלך, ההצלחה שלך). Short and natural, not slogans in every line. Questions stay plain, and questions about health, injury or difficulty stay calm.
+- Forms speak about Ronit as a woman (המאמנת).
+- A form that needs something the look does not have gets it in the same colors and style, in the theme file, so all forms stay alike.
+- Check the preview for this: logo sharp and complete at 360 px width, text readable, buttons clear.
+
 ## Changing the studio or how a form looks
 - Show pictures or a working preview with invented data, at phone and computer width, before asking the owner to update anything.
 - Make the next action a clear button. Plain grey text is not enough to show that something needs attention (owner's feedback).

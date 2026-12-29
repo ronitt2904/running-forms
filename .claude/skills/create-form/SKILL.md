@@ -14,6 +14,7 @@ Follow CLAUDE.md. Speak simple Hebrew and never show IDs, file names or code.
    Decide the rest yourself: question kinds, order, what is required. Mention those choices with the preview.
 3. Write `forms/drafts/<id>.json`. Copy the shape of `forms/intake.json`, without `version` and `status`:
    - `id`: short English, lowercase with hyphens. It appears in the link, so nothing private.
+   - `theme`: always `"ronit-tal"`, the logo and look of the coach, unless the owner asked for a form without it (`"none"`). See "The brand" in CLAUDE.md, also for the tone of the title and description.
    - `title`, `description`, optional `shareText` (one line for the WhatsApp preview).
    - `athlete`: IDs of the name, phone and optional email questions. Name and phone are required in every form, because they link answers to a person.
    - `steps`: one page for a short form, otherwise one topic per page, about 4 to 9 questions. Each has `id`, `shortTitle`, `title`, `description`, `fields`.
