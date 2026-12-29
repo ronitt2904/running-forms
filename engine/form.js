@@ -3,6 +3,7 @@
   'use strict';
   var root = document.getElementById('app');
   var formId = document.body.dataset.form;
+  var preview = window.FORMS_PREVIEW; // A definition to show without saving or sending anything.
   var KEY = 'running-forms:' + formId;
   var LIMITS = { textarea: 3000, other: 500, total: 40000 };
   var ERRORS = {
@@ -36,6 +37,7 @@
   }
   function fresh() { return { submissionId: newId(), answers: {}, step: 0 }; }
   function load() {
+    if (preview) return null;
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.submissionId && s.answers && typeof s.answers === 'object') return s;
@@ -43,6 +45,7 @@
     return null;
   }
   function save() {
+    if (preview) return;
     try { localStorage.setItem(KEY, JSON.stringify(state)); draftSaved = true; } catch (e) { draftSaved = false; }
   }
   function clearDraft() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ } }
@@ -205,7 +208,10 @@
   function go(name, step, note) {
     state.step = step; save();
     show(name, note);
-    history.pushState({ view: name, step: step }, '');
+    remember('pushState', { view: name, step: step });
+  }
+  function remember(how, value) {
+    try { history[how](value, ''); } catch (e) { /* previews may run where history is blocked */ }
   }
   function jump(target) {
     if (target > state.step) {
@@ -230,19 +236,21 @@
   }
   function stepScreen(card, note) {
     var s = def.steps[state.step], last = state.step === def.steps.length - 1;
-    var form = el('form', { novalidate: true, onsubmit: function (e) {
+    // Runs on click, not on submit, because some embedded viewers block form submission. Enter also triggers it.
+    function next(e) {
       e.preventDefault();
       if (!validateStep()) return;
       if (!last) return go('step', state.step + 1);
       var bad = firstBadStep(def.steps.length);
       if (bad >= 0) { go('step', bad); validateStep(); } else go('review', state.step);
-    } },
+    }
+    var form = el('form', { novalidate: true, onsubmit: function (e) { e.preventDefault(); } },
       el('div', { class: 'step-head' }, el('h2', { tabindex: '-1', text: s.title }), el('p', { text: s.description })),
       note ? el('p', { class: 'note', role: 'status', text: note }) : null,
       el('div', { class: 'fields' }, s.fields.map(field)),
       el('div', { class: 'nav' },
         state.step ? el('button', { type: 'button', class: 'btn', text: 'הקודם', onclick: function () { go('step', state.step - 1); } }) : null,
-        el('button', { type: 'submit', class: 'btn main', text: last ? 'מעבר לסיכום' : 'הבא' })));
+        el('button', { type: 'submit', onclick: next, class: 'btn main', text: last ? 'מעבר לסיכום' : 'הבא' })));
     card.append(form);
   }
   function summary(answers) {
@@ -290,7 +298,8 @@
       sendBtn.textContent = 'שולח...';
       status.replaceChildren(el('div', { class: 'status', text: 'שולח את התשובות. זה יכול לקחת כמה שניות, נא לא לסגור את העמוד.' }));
       var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 60000), reply;
-      try {
+      if (preview) reply = { ok: true, submissionId: state.submissionId };
+      else try {
         // A string body goes out as text/plain, so the browser sends no preflight request.
         var res = await fetch(window.FORMS_CONFIG.receiver, { method: 'POST', body: body, signal: ctrl.signal });
         reply = await res.json();
@@ -300,7 +309,7 @@
       sentCopy = answers;
       clearDraft();
       show('done');
-      history.replaceState({ view: 'done' }, '');
+      remember('replaceState', { view: 'done' });
     }
     function failed(code) {
       sendBtn.disabled = backBtn.disabled = false;
@@ -339,7 +348,8 @@
     root.replaceChildren(el('div', { class: 'loading' }, el('p', { text: text }), retry ? el('div', { class: 'actions', style: 'justify-content:center' }, el('button', { type: 'button', class: 'btn main', text: 'ניסיון נוסף', onclick: start })) : null));
   }
   async function start() {
-    try {
+    if (preview) def = Object.assign({}, preview, { status: 'published' });
+    else try {
       var res = await fetch('../../forms/' + formId + '.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(res.status);
       def = await res.json();
@@ -357,7 +367,7 @@
     }); });
     document.title = def.title;
     var resumed = draft && Object.keys(payload()).length;
-    history.replaceState({ view: 'step', step: state.step }, '');
+    remember('replaceState', { view: 'step', step: state.step });
     show('step', resumed ? 'המשכנו מהמקום שבו הפסקת. התשובות הקודמות נשמרו.' : '');
   }
   start();

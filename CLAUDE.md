@@ -1,0 +1,30 @@
+# Running Coach Forms
+
+Forms for a running coach. The owner is not a programmer. Full plan and reasons: PLAN.md.
+
+## Talking to the owner
+- Work in simple Hebrew: questions, previews, summaries, errors, instructions. In build or repair sessions, answer in the language the owner writes in.
+- Never show code, file names, field IDs, commands or English terms. Say "השאלה על שינה", not `f_sleep`.
+- When the owner must click something, give numbered steps, one stage at a time, and wait.
+- Before anything goes live, show a preview and get a clear yes to that exact version.
+
+## Which skill
+- New form: create-form. Change to an existing form: update-form. Go live, or stop a form: publish-form.
+
+## Rules that must not break
+- This repo is public. Never put answers, athlete details, spreadsheet or folder IDs, or the owner's phone or email in it, including in commit messages.
+- A field ID is permanent. Never rename or reuse one. New meaning or a different kind of answer means a new ID.
+- Removing a question only removes it from the form. Old answers and their column stay.
+- Never edit `forms/<id>.json`, `forms/index.json`, `forms/versions/` or `f/` by hand. Edit `forms/drafts/<id>.json` and use `node tools/forms.mjs`.
+- Read athletes' answers only when the owner asks, through the Google connection. Use invented data in tests.
+- Do not add a privacy notice or consent question on your own. That is an open decision of the owner (PLAN.md, "Later").
+
+## How it fits together
+- `engine/` displays every form. `f/<id>/` is the page people open: https://ronitt2904.github.io/running-forms/f/<id>/
+- `apps-script/receiver` saves submissions, `apps-script/studio` is the owner's private page. They are two separate Google projects, and these files are copies. A change here does nothing until the owner pastes it and publishes a new version of the EXISTING deployment (Deploy > Manage deployments > edit > New version).
+- The receiver reads definitions from the site, so publishing a form needs no Google changes. It remembers the form list for up to 5 minutes.
+- Google Drive folder "Running Coach": the "ספורטאים" spreadsheet (tabs Athletes and Forms) and one "תשובות - ..." spreadsheet per form. The Forms tab links a form ID to its spreadsheet.
+- Writing text to Sheets from Apps Script needs a leading apostrophe. The text format alone still runs formulas.
+
+## Checks
+`node tools/forms.mjs check && node tests/receiver.test.cjs && node tests/studio.test.cjs`
