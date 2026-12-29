@@ -35,3 +35,12 @@ dialog::backdrop { background: rgb(0 28 56 / .55); }
   .head:not(:has(.intro)) .logo { width: 240px; }
   .card { padding-top: 16px; }
 }
+/* Phones, from the second page of a long form: logo beside the title, so the questions start higher. */
+@media (max-width: 639px) {
+  .head:has(.progress):not(:has(.intro)) { padding: 14px 12px 46px; }
+  .head:has(.progress):not(:has(.intro))::after { height: 40px; }
+  .head:has(.progress):not(:has(.intro)) .head-top { display: flex; align-items: center; gap: 14px; text-align: start; }
+  .head:has(.progress):not(:has(.intro)) .logo { width: 124px; flex: none; margin: 0; }
+  .head:has(.progress):not(:has(.intro)) h1 { font-size: 20px; }
+  .head:has(.progress):not(:has(.intro)) .progress { margin-top: 10px; }
+}
