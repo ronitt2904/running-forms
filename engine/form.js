@@ -195,7 +195,7 @@
   function show(name, note) {
     view = name;
     var card = el('main', { class: 'card' });
-    var shell = el('div', { class: 'shell' }, header(name === 'step'), card);
+    var shell = el('div', { class: 'shell' }, header(name === 'step' && def.steps.length > 1), card);
     if (name === 'step') stepScreen(card, note);
     if (name === 'review') reviewScreen(card);
     if (name === 'done') doneScreen(card); else shell.append(footer());

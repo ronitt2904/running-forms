@@ -2,6 +2,8 @@
 const fs = require('fs'), make = require('./fake-google.cjs');
 module.exports = function () {
   const r = make(), s = make('studio', r.files);
+  // A fixed form list, so the test does not depend on which forms are live.
+  r.ctx.site = { 'forms/index.json': JSON.stringify([{ id: 'intake', title: 'x', status: 'published', version: 1 }]) };
   r.ctx.setup();
   const base = { f_name: 'דנה בדיקה', f_birth: '1990-01-31', f_phones: '050-0000000', f_email: 'a@example.com', f_limits: '<img src=x onerror="window.hacked=1">', f_main_goal: 'מרתון', f_goal_date: '2027-03-01', f_sleep: '7 שעות', f_gps: 'יש', f_gps_detail: 'דגם' };
   const send = (c, v, a) => r.post({ formId: 'intake', version: v, submissionId: c.repeat(32), extra: '', answers: { ...base, ...a } });

@@ -1,6 +1,9 @@
 // Run from the repo root: node tests/receiver.test.cjs
 const assert = require('assert'), make = require('./fake-google.cjs');
-const g = make(); g.ctx.setup();
+const g = make();
+// A fixed form list, so the test does not depend on which forms are live.
+g.ctx.site = { 'forms/index.json': JSON.stringify([{ id: 'intake', title: 'x', status: 'published', version: 1 }]) };
+g.ctx.setup();
 const id = (c) => c.repeat(32);
 const good = { f_name: '=1+1', f_birth: '1990-01-31', f_phones: '0500000000', f_email: 'a@example.com', f_limits: 'אין', f_main_goal: '-5\n@x', f_gps: 'יש', f_gps_detail: 'דגם' };
 const send = (over, answers) => g.post({ formId: 'intake', version: 1, submissionId: id('a'), answers: { ...good, ...answers }, extra: '', ...over });
