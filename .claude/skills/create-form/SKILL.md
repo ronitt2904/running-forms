@@ -12,7 +12,7 @@ Follow CLAUDE.md. Speak simple Hebrew and never show IDs, file names or code.
    - what the owner wants to know from it (offer a suggested list of questions to react to)
    - what should stand out at the top in the coach view
    Decide the rest yourself: question kinds, order, what is required. Mention those choices with the preview.
-3. Write `forms/drafts/<id>.json`. Copy the shape of `forms/intake.json`, without `version` and `status`:
+3. Read "The standard format" and "The brand" in CLAUDE.md and the current `forms/intake.json`. The new form follows that format unless the owner asked for something else. Write `forms/drafts/<id>.json` in the same shape, without `version` and `status`:
    - `id`: short English, lowercase with hyphens. It appears in the link, so nothing private.
    - `theme`: always `"ronit-tal"`, the logo and look of the coach, unless the owner asked for a form without it (`"none"`). See "The brand" in CLAUDE.md, also for the tone of the title and description.
    - `title`, `description`, optional `shareText` (one line for the WhatsApp preview).
@@ -22,7 +22,7 @@ Follow CLAUDE.md. Speak simple Hebrew and never show IDs, file names or code.
    - types: text, textarea, date, tel, email, number, radio (one choice), checkbox (several), yesno (choice with a details box).
    - `coachView`: groups shown at the top of the studio, `[{title, fields}]`.
    Address people the way the existing form does (פרט/י, את/ה). Require only what the coach truly needs. Questions about health are optional unless the owner decides otherwise.
-4. Run `node tools/forms.mjs check <id>` and fix every error. Then `node tools/forms.mjs preview <id>`, look at it yourself at phone width if a browser is available, and send `preview/<id>.html` to the owner with SendUserFile.
-5. Tell the owner in Hebrew what the form asks, what is required, and that this is only a preview: nothing is sent and nobody can open it yet. Ask what to change. Repeat until the owner is happy.
+4. Run `node tools/forms.mjs check <id>` and fix every error. Compare the draft with "The standard format" point by point. Then `node tools/forms.mjs preview <id>`, look at it yourself at phone width if a browser is available, and send `preview/<id>.html` to the owner with SendUserFile.
+5. Tell the owner in Hebrew what the form asks, what is required, anything that differs from the standard format and why, and that this is only a preview: nothing is sent and nobody can open it yet. Ask what to change. Repeat until the owner is happy.
 6. If the owner wants to stop and continue later, commit and push only the draft file, and say that it is saved and not live. Drafts are visible in the public repo.
 7. When the owner says yes to going live, use publish-form.

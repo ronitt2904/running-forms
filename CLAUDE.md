@@ -30,6 +30,18 @@ The coach is Ronit Tal (רונית טל, "מאמנת הריצה שלך"). Unless
 - A form that needs something the look does not have gets it in the same colors and style, in the theme file, so all forms stay alike.
 - Check the preview for this: logo sharp and complete at 360 px width, text readable, buttons clear.
 
+## The standard format
+The live new athlete form ("שאלון ספורטאי חדש והצבת יעד", `forms/intake.json`) is the model for every new form, unless the owner asks for something else for that form (owner's decision, 29 December 2026). Read its current version before building, because it may have changed. Take its format, not its questions:
+- Opening: logo, title, and a short warm paragraph saying why we ask and how it helps the athlete.
+- Pages by topic, each with a short name for the progress bar, a clear title and one line of explanation. From the second page on, phones get the small header with the logo beside the title. A form of up to about 12 quick questions stays on one page without a progress bar, like "שאלון אחרי מירוץ".
+- Personal details first and free notes last ("משהו נוסף שכדאי שנדע"). Goal and difficult subjects come after the easy facts.
+- Name, phone and other short facts side by side at half width. Open questions at full width.
+- Example text inside the fields, in the same style ("למשל: ...", "פרט/י ..."), and gender-neutral wording (את/ה, תענה/י).
+- Few required questions. Where "none" is a real answer, a help line says what to write.
+- Summary page before sending, then the confirmation. The engine does this, so do not build it into the form.
+- Coach view starts with limits, injuries and medication when the form asks about them, then goal or result, then what the coach needs for planning.
+If the owner asks for a different format, change only that form. Ask before changing the standard itself.
+
 ## Changing the studio or how a form looks
 - Show pictures or a working preview with invented data, at phone and computer width, before asking the owner to update anything.
 - Make the next action a clear button. Plain grey text is not enough to show that something needs attention (owner's feedback).

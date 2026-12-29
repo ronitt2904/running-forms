@@ -16,5 +16,6 @@ Follow CLAUDE.md. Speak simple Hebrew and never show IDs, file names or code.
    - Unsure whether the meaning changed? Ask: "אם מישהו ענה על הניסוח הישן, התשובה שלו עדיין מתאימה לניסוח החדש?"
 5. Run `node tools/forms.mjs check <id>`. Compare every reported change with what was asked, and undo anything extra.
 6. Run `node tools/forms.mjs preview <id>`, check the changed page yourself if a browser is available, and send `preview/<id>.html` with SendUserFile.
+   A new question also follows "The standard format" in CLAUDE.md: example text, wording, width, and a place on the page whose topic fits.
 7. Say in Hebrew exactly what changed and on which page. Say that answers already received stay as they were, and that this is still only a preview. Ask for changes or a yes.
 8. To stop and continue later, commit and push only the draft. After a yes, use publish-form.
