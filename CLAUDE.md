@@ -75,6 +75,7 @@ If the owner asks for a different format, change only that form. Ask before chan
 ## How it fits together
 - `engine/` displays every form. `f/<id>/` is the page people open: https://ronitt2904.github.io/running-forms/f/<id>/
 - `apps-script/receiver` saves submissions, `apps-script/studio` is the owner's private page. They are two separate Google projects, and these files are copies. A change here does nothing until the owner pastes it and publishes a new version of the EXISTING deployment (see update-google).
+- `studio/index.html` is the short address of the studio, https://ronitt2904.github.io/running-forms/studio/ (owner's decision, 29 December 2026). It only forwards to the existing deployment, so its address must stay the same. The studio's Google access settings protect it, not the address.
 - The receiver reads definitions from the site, so publishing a form needs no Google changes. It remembers the form list for up to 5 minutes.
 - Google Drive folder "Running Coach": the "ספורטאים" spreadsheet (tabs Athletes and Forms) and one "תשובות - ..." spreadsheet per form. The Forms tab links a form ID to its spreadsheet. Its `studio_status` column (empty, archived or deleted) is written by the studio buttons, and any value there closes the form even if the site says it is published. A deleted form that has answers is shown as archived.
 - Writing text to Sheets from Apps Script needs a leading apostrophe. The text format alone still runs formulas.
